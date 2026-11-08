@@ -1,17 +1,22 @@
-
 #ifndef LIBRARYITEM_H
 #define LIBRARYITEM_H
 
 #include <string>
 
+using namespace std;
+
 class LibraryItem {
 private:
     int itemId;
-    std::string title;
+    string title;
     bool available;
     int borrowedBy;
     int dueDay;
-
+public:
+    LibraryItem(int id, const std::string& itemTitle,
+                bool isAvailable = true,
+                int borrower = -1,
+                int due = -1);
 };
 
 #endif
