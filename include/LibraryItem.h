@@ -17,6 +17,11 @@ public:
                 bool isAvailable = true,
                 int borrower = -1,
                 int due = -1);
+    int getItemId() const;
+    string getTitle() const;
+    bool isAvailable() const;
+
+    void setAvailable(bool status);
 };
 
 #endif
