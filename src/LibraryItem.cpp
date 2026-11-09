@@ -1,6 +1,6 @@
 #include "LibraryItem.h"
 
-LibraryItem::LibraryItem(int id, const std::string& itemTitle,
+LibraryItem::LibraryItem(int id, const string& itemTitle,
                          bool isAvailable, int borrower, int due)
     : itemId(id),
       title(itemTitle),
@@ -8,4 +8,20 @@ LibraryItem::LibraryItem(int id, const std::string& itemTitle,
       borrowedBy(borrower),
       dueDay(due)
 {
+}
+
+int LibraryItem::getItemId() const {
+    return itemId;
+}
+
+string LibraryItem::getTitle() const {
+    return title;
+}
+
+bool LibraryItem::isAvailable() const {
+    return available;
+}
+
+void LibraryItem::setAvailable(bool status) {
+    available = status;
 }
