@@ -13,7 +13,7 @@ private:
     int borrowedBy;
     int dueDay;
 public:
-    LibraryItem(int id, const std::string& itemTitle,
+    LibraryItem(int id, const string& itemTitle,
                 bool isAvailable = true,
                 int borrower = -1,
                 int due = -1);
@@ -22,6 +22,12 @@ public:
     bool isAvailable() const;
 
     void setAvailable(bool status);
+
+    virtual ~LibraryItem() = default;
+
+    virtual void displayInfo() const = 0;
+
+    virtual string toFileString() const = 0;
 };
 
 #endif
