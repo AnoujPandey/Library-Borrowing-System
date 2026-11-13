@@ -33,4 +33,3 @@ public:
     virtual ~User();
 };
 #endif
-Add abstract User class declaration
