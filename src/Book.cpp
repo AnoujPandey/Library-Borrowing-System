@@ -1,5 +1,6 @@
 #include "Book.h"
 #include <iostream>
+#include <string>
 
 
 Book::Book(int id, const string& title, const string& author)
@@ -14,4 +15,13 @@ void Book::displayInfo() const {
 
     cout << "Available: "
          << (isAvailable() ? "Yes" : "No") << endl;
+}
+string Book::toFileString() const {
+    return "BOOK|" +
+           to_string(getItemId()) + "|" +
+           getTitle() + "|" +
+           to_string(isAvailable()) + "|" +
+           to_string(getBorrowedBy()) + "|" +
+           to_string(getDueDay()) + "|" +
+           author;
 }

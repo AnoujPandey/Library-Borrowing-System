@@ -25,3 +25,10 @@ bool LibraryItem::isAvailable() const {
 void LibraryItem::setAvailable(bool status) {
     available = status;
 }
+int LibraryItem::getBorrowedBy() const {
+    return borrowedBy;
+}
+
+int LibraryItem::getDueDay() const {
+    return dueDay;
+}
