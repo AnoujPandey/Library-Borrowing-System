@@ -1,35 +1,47 @@
-
 #ifndef USER_H
 #define USER_H
 
+#include <iostream>
 #include <string>
+using namespace std;
 
 class Library;
+
+// User class stores common information for all library users
 class User
 {
 protected:
     int userId;
-    std::string name;
+    string name;
 
 private:
-    std::string username;
-    std::string password;
+    string username;
+    string password;
 
 public:
-    User(int id, const std::string &n,
-         const std::string &user,
-         const std::string &pass);
+    // Constructor stores user information
+    User(int id, string n, string user, string pass);
 
+    // Returns the user ID
     int getUserId() const;
-    std::string getName() const;
-    std::string getUsername() const;
 
-    bool checkPassword(const std::string &enteredPassword) const;
+    // Returns the user's name
+    string getName() const;
 
-    virtual void showMenu(Library &lib) = 0;
+    // Returns the username
+    string getUsername() const;
 
-    virtual std::string toFileString() const = 0;
+    // Checks whether the entered password matches the saved password
+    bool checkPassword(string enteredPassword) const;
 
+    // Displays the menu for the specific user type
+    virtual void showMenu(Library& lib) = 0;
+
+    // Converts user information into a saved string
+    virtual string toFileString() const = 0;
+
+    // Allows proper cleanup of child class objects
     virtual ~User();
 };
+
 #endif
