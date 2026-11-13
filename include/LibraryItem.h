@@ -20,6 +20,8 @@ public:
     int getItemId() const;
     string getTitle() const;
     bool isAvailable() const;
+    int getBorrowedBy() const;
+    int getDueDay() const;
 
     void setAvailable(bool status);
 
