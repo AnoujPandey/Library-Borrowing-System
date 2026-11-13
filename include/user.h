@@ -5,7 +5,7 @@
 #include <string>
 
 class Library;
-class User // Abstract parent class
+class User
 {
 protected:
     int userId;
