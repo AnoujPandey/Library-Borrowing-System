@@ -20,3 +20,31 @@ Library::~Library() {
         users[i] = nullptr;
     }
 }
+// 2. ITEM MANAGEMENT (Add, Search, Display, Remove)
+
+// Adds a new Book or Magazine pointer into the library's items array
+void Library::addItem(LibraryItem* item) {
+	//Capacity check : Our array size is fixed at 100
+	if (itemCount >=100) {
+        delete item; // Delete the rejected item so its memory isnot leaked!
+        throw LibraryFullException("Cannot add item: Library is full (Max 100).");
+	}
+    // Store the pointer at the next open index , then increment itemCount by 1
+    items[itemCount++] = item;
+    nextItemId++; // Keep track of the next available ID.
+}
+// Searches for an item n=by its ID and returns a pointer to it
+LibraryItem* Library::searchItem(int id) {
+	for (int i = 0; i < itemCount; i++) {
+        if (items[i]->getItemId() == id) {
+			return item[i]; // Match found! Return the pointer immediately
+		}
+	}
+    // If the loop finishes without returning, the ID does not exist.
+    // [TEAMMATE CODE - ANOUJ]: Uncomment the line below once you include ItemNotFoundException.h
+    // throw ItemNotFoundException("Item with ID " + std::to_string(id) + " not found.");
+    
+    throw LibraryException("Item with ID " + std::to_string(id) + " not found."); // Temporary fallback
+}
+   
+
