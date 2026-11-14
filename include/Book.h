@@ -10,6 +10,8 @@ private:
 public:
     Book(int id, const string& title, const string& author);
 
+    string getAuthor() const;
+
     void displayInfo() const override;
     string toFileString() const override;
 };
