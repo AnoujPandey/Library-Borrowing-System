@@ -23,3 +23,22 @@ public:
     void removeItem(int id);
     LibraryItem* searchItem(int id);
     void displayitems() const;
+
+    //Brrowing and Returning
+    void borrowItem(int itemId, int userId);
+    void returnItem(int itemId);
+
+    // User management
+    void addUser(User* user);
+    User* findUser(int id);
+
+
+    //Helper getters if Kabiraj's filemanager needs them
+
+    int getItemXCount() const { return itemCount; }
+    LibraryItem* getItem(int index) const {return items[index]; }
+    int getUserCount() { return userCount; }
+    User* getUserAt(int index) const { return users[index]; }
+      
+};
+#endif
