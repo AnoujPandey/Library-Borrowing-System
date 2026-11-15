@@ -46,5 +46,27 @@ LibraryItem* Library::searchItem(int id) {
     
     throw LibraryException("Item with ID " + std::to_string(id) + " not found."); // Temporary fallback
 }
+
+// 3. USER MANAGEMENT (Add & Find)
+// =========================================================================
+
+// Adds a new Admin or Member pointer into the users array[cite: 1]
+void Library::addUser(User* user) {[cite: 1]
+    if (userCount >= 100) {[cite: 1]
+        delete user; // Prevent memory leak if array is full
+        throw LibraryFullException("Cannot add user: User limit reached (Max 100).");
+    }
+    users[userCount++] = user; // Store pointer and increment userCount
+}
+
+// Finds a user by ID and returns their pointer (or nullptr if not found)[cite: 1]
+User* Library::findUser(int id) {[cite: 1]
+    for (int i = 0; i < userCount; i++) {
+        if (users[i]->getUserId() == id) {[cite: 1]
+            return users[i]; // User found
+        }
+    }
+    return nullptr; // User not found
+}
    
 
