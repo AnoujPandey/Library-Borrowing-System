@@ -1,3 +1,4 @@
+
 #include "Member.h"
 #include <iostream>
 
@@ -7,6 +8,15 @@ Member::Member(int id, string n, string user, string pass)
 {
     booksReturnedOnTime = 0;
     overdueReturns = 0;
+}
+
+// Constructor restores saved member information
+Member::Member(int id, string n, string user, string pass,
+               int onTime, int overdue)
+    : User(id, n, user, pass)
+{
+    booksReturnedOnTime = onTime;
+    overdueReturns = overdue;
 }
 
 // Records a book returned on time
@@ -25,6 +35,18 @@ void Member::recordOverdueReturn()
 bool Member::isGoodReader() const
 {
     return booksReturnedOnTime >= 5 && overdueReturns == 0;
+}
+
+// Returns the number of books returned on time
+int Member::getOnTimeReturns() const
+{
+    return booksReturnedOnTime;
+}
+
+// Returns the number of overdue returns
+int Member::getOverdueReturns() const
+{
+    return overdueReturns;
 }
 
 // Displays the member menu

@@ -21,6 +21,9 @@ public:
 
     // Checks login details and returns the matching user
     User* login(string username, string password);
+
+    // Updates and saves a member's return statistics
+    bool updateMemberStats(int id, int onTime, int overdue);
 };
 
 #endif

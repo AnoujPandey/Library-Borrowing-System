@@ -14,6 +14,10 @@ public:
     // Constructor stores member information
     Member(int id, string n, string user, string pass);
 
+    // Constructor restores saved member information
+    Member(int id, string n, string user, string pass,
+           int onTime, int overdue);
+
     // Records a book returned on time
     void recordOnTimeReturn();
 
@@ -22,6 +26,12 @@ public:
 
     // Checks whether the member qualifies as a Good Reader
     bool isGoodReader() const;
+
+    // Returns the number of books returned on time
+    int getOnTimeReturns() const;
+
+    // Returns the number of overdue returns
+    int getOverdueReturns() const;
 
     // Displays the member menu
     void showMenu(Library& lib) override;
