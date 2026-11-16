@@ -1,13 +1,15 @@
-#ifndef FILE_IO_EXCEPTION_H
-#define FILE_IO_EXCEPTION_H
+#ifndef FILEMANAGER_H
+#define FILEMANAGER_H
 
-#include "LibraryException.h"
+#include "Library.h"
 
-class FileIOException : public LibraryException {
+class FileManager {
 public:
-    explicit FileIOException(const std::string& message)
-        : LibraryException(message) {
-    }
+    void saveItems(const Library& lib);
+    void loadItems(Library& lib);
+
+    void saveUsers(const Library& lib);
+    void loadUsers(Library& lib);
 };
 
 #endif
