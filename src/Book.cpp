@@ -8,6 +8,10 @@ Book::Book(int id, const string& title, const string& author)
       author(author)
 {
 }
+
+string Book::getAuthor() const {
+    return author;
+}
 void Book::displayInfo() const {
     cout << "Book ID: " << getItemId() << endl;
     cout << "Title: " << getTitle() << endl;

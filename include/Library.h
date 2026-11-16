@@ -1,5 +1,5 @@
 #ifndef LIBRARY_H
-#DEfine LIBRARY_H
+#define LIBRARY_H
 
 #include "LibraryItem.h" // Anish's File
 #include 'User.h" // Anouj's file
@@ -8,7 +8,7 @@
 
 class Library {
 private:
-  LibraryIteam* items[100]; // Array of base-class pointers
+  LibraryItem* items[100]; // Array of base-class pointers
   User* users[100]; // Array of base-class pointers
   int itemCount;
   int userCount;
