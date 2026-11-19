@@ -1,4 +1,3 @@
-
 #ifndef FILE_IO_EXCEPTION_H
 #define FILE_IO_EXCEPTION_H
 
