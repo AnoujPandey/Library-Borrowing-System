@@ -31,7 +31,7 @@ void FileManager::saveItems(const Library& lib) {
     }
 
     file.close();
-    cout << "Items saved successfully!! " << endl;
+    cout << " Items saved successfully!! " << endl;
 }
 
 void FileManager::loadItems(Library& lib) {
@@ -56,7 +56,6 @@ void FileManager::loadItems(Library& lib) {
         getline(ss, type, ',');
 
         int id;
-
         if (!(ss >> id)) {
             throw FileIOException("Invalid item ID in file");
         }
@@ -90,7 +89,7 @@ void FileManager::loadItems(Library& lib) {
             throw FileIOException("Unknown item type: " + type);
         }
     }
-    cout << "Items loaded successfully!" << endl;
+    cout << "Items loaded successfully!! " << endl;
 }
 
 
@@ -117,7 +116,6 @@ void FileManager::saveUsers(const Library& lib) {
     }
 
     file.close();
-
     cout << "Users saved successfully!" << endl;
 }
 
@@ -136,6 +134,5 @@ void FileManager::loadUsers(Library& lib) {
             continue;
         }
     }
-
     cout << "Users loaded successfully!" << endl;
 }
