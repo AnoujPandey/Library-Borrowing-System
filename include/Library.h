@@ -37,7 +37,7 @@ public:
 
     int getItemXCount() const { return itemCount; }
     LibraryItem* getItem(int index) const {return items[index]; }
-    int getUserCount() { return userCount; }
+    int getUserCount() const { return userCount; }
     User* getUserAt(int index) const { return users[index]; }
       
 };
