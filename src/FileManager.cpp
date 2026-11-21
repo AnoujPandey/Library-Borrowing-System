@@ -1,4 +1,3 @@
-
 #include "FileManager.h"
 #include "FileIOException.h"
 
@@ -6,8 +5,8 @@
 #include <fstream>
 #include <sstream>
 #include <string>
-
 using namespace std;
+
 
 void FileManager::saveItems(const Library& lib) {
 
@@ -31,10 +30,8 @@ void FileManager::saveItems(const Library& lib) {
     }
 
     file.close();
-
     cout << "Items saved successfully!" << endl;
 }
-
 
 void FileManager::loadItems(Library& lib) {
 
@@ -78,8 +75,6 @@ void FileManager::loadItems(Library& lib) {
             if (!(ss >> year)) {
                 throw FileIOException("Invalid book year");
             }
-
-
         }
 
         else if (type == "MAGAZINE") {
@@ -89,15 +84,11 @@ void FileManager::loadItems(Library& lib) {
             if (!(ss >> issue)) {
                 throw FileIOException("Invalid magazine issue");
             }
-
-
         }
-
         else {
             throw FileIOException("Unknown item type: " + type);
         }
     }
-
     cout << "Items loaded successfully!" << endl;
 }
 
@@ -129,7 +120,6 @@ void FileManager::saveUsers(const Library& lib) {
     cout << "Users saved successfully!" << endl;
 }
 
-
 void FileManager::loadUsers(Library& lib) {
 
     ifstream file("data/users.txt");
@@ -137,7 +127,6 @@ void FileManager::loadUsers(Library& lib) {
     if (!file.is_open()) {
         throw FileIOException("Cannot open users.txt");
     }
-
     string line;
 
     while (getline(file, line)) {
@@ -145,9 +134,6 @@ void FileManager::loadUsers(Library& lib) {
         if (line.empty()) {
             continue;
         }
-
-
-
     }
 
     cout << "Users loaded successfully!" << endl;
