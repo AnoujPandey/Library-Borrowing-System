@@ -31,7 +31,7 @@ void FileManager::saveItems(const Library& lib) {
     }
 
     file.close();
-    cout << "Items saved successfully! " << endl;
+    cout << "Items saved successfully!! " << endl;
 }
 
 void FileManager::loadItems(Library& lib) {
