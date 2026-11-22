@@ -2,6 +2,7 @@
 #define FILE_IO_EXCEPTION_H
 
 #include "LibraryException.h"
+#include <string>
 
 class FileIOException : public LibraryException {
 public:
