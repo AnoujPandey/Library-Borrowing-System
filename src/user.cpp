@@ -1,6 +1,6 @@
 #include "User.h"
 
-// Constructor stores user information
+// Constructor
 User::User(int id, string n, string user, string pass)
 {
     userId = id;
@@ -27,13 +27,18 @@ string User::getUsername() const
     return username;
 }
 
-// Checks whether the entered password matches the saved password
+// Checks whether the entered password matches
 bool User::checkPassword(string enteredPassword) const
 {
     return password == enteredPassword;
 }
+// Returns the password for saving user information
+string User::getPasswordForSerialization() const
+{
+    return password;
+}
 
-// Allows proper cleanup of child class objects
+// Virtual destructor
 User::~User()
 {
 }

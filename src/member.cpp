@@ -64,6 +64,7 @@ void Member::showMenu(Library& lib)
 string Member::toFileString() const
 {
     return "MEMBER|" + to_string(userId) + "|" + name + "|" +
-           getUsername() + "|" + to_string(booksReturnedOnTime) +
-           "|" + to_string(overdueReturns);
+           getUsername() + "|" + getPasswordForSerialization() + "|" +
+           to_string(booksReturnedOnTime) + "|" +
+           to_string(overdueReturns);
 }

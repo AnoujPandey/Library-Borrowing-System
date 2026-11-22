@@ -23,5 +23,6 @@ void Admin::showMenu(Library& lib)
 string Admin::toFileString() const
 {
     return "ADMIN|" + to_string(userId) + "|" + name + "|" +
-           getUsername();
+           getUsername() + "|" + getPasswordForSerialization() +
+           "|0|0";
 }
