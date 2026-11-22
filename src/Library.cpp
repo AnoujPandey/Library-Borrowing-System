@@ -68,5 +68,48 @@ User* Library::findUser(int id) {[cite: 1]
     }
     return nullptr; // User not found
 }
-   
+
+// 4. BORROW AND RETURN OPERATIONS(Connecting Users and items)
+
+// Allows a valid user to borrow an available item.
+Void Library::borrowItem(int itemId, int userId) {
+    // Step 1: Check if the user actually exists in the system.
+    User* user = findUser(userId);
+    if (user == nullptr)  {
+        throw LibraryException("User ID " + std::to_string(userId) + " not found.");
+}
+
+// Step 2: Find the item (Note: searchItem automatically throws and exception if  ID is invalid!)
+LibraryItem* item = searchItem(itemId);
+
+// Step 3: Check if the item is available to borrow
+if (!item->isAvailable()) {
+    // throw ItemUnavailableException("Item '" + item->getTitle() + "' is already borrowed.");
+    throw LibraryException("Item '" + item->getTitle() + "' is already borrowed. ");
+}
+
+// Step 4: mark the item aas an unavailable 
+ item->setAvailable(false);
+//[OPTIONAL TEAMMATE CODE - ANISH]: If Anish adds setters for borrowedBy and dueDay, uncomment:
+    // item->setBorrowedBy(userId);
+    // item->setDueDay(14);
+    
+    std::cout << user->getName() << " borrowed '" << item->getTitle() << "'.\n";
+}
+
+// Marks a borrowed item as available again[cite: 1]
+void Library::returnItem(int itemId) {
+    // Step 1: Find the item (throws exception if ID doesn't exist)
+    LibraryItem* item = searchItem(itemId);
+
+    // Step 2: Make sure the item was actually borrowed before returning it[cite: 1]
+    if (item->isAvailable()) {[cite: 1]
+        throw LibraryException("Item '" + item->getTitle() + "' was not borrowed.");
+    }
+
+    // Step 3: Mark the item as available again[cite: 1]
+    item->setAvailable(true);[cite: 1]
+    std::cout << "Item '" << item->getTitle() << "' returned successfully. \n";
+}
+
 
