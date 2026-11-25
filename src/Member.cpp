@@ -62,28 +62,10 @@ int Member::getOverdueReturns() const
     return overdueReturns;
 }
 
-// Displays all available library items
+// Displays available library items grouped by category
 void Member::viewAvailableItems(Library& lib) const
 {
-    bool found = false;
-
-    cout << "\n------ Available Items ------" << endl;
-
-    for (int i = 0; i < lib.getItemXCount(); i++)
-    {
-        LibraryItem* item = lib.getItem(i);
-
-        if (item && item->isAvailable())
-        {
-            item->displayInfo();
-            found = true;
-        }
-    }
-
-    if (!found)
-    {
-        cout << "No available items found." << endl;
-    }
+    lib.displayAvailableItems();
 }
 
 // Borrows a library item
@@ -151,7 +133,8 @@ void Member::displayGoodReaderStatus() const
          << getOverdueReturns() << endl;
 
     cout << "Good Reader: "
-         << (isGoodReader() ? "Yes" : "No") << endl;
+         << (isGoodReader() ? "Yes" : "No")
+         << endl;
 
     cout << "--------------------------------" << endl;
 }

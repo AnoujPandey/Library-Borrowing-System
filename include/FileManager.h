@@ -3,13 +3,14 @@
 
 #include "Library.h"
 
-class FileManager {
+class FileManager
+{
 public:
+    // Saves all library items
     void saveItems(const Library& lib);
-    void loadItems(Library& lib);
 
-    void saveUsers(const Library& lib);
-    void loadUsers(Library& lib);
+    // Restores all saved library items
+    void loadItems(Library& lib);
 };
 
 #endif
