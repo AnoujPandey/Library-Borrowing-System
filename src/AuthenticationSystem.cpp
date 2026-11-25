@@ -6,6 +6,8 @@
 #include <sstream>
 #include <vector>
 #include <cstdio>
+#include <filesystem>
+
 using namespace std;
 
 // Stores account information read from the file
@@ -21,11 +23,12 @@ struct Account
 };
 
 // Checks whether a number is valid
-bool readNumber(string value, int& number)
+static bool readNumber(string value, int& number)
 {
     try
     {
         size_t position;
+
         number = stoi(value, &position);
 
         return position == value.length();
@@ -37,7 +40,7 @@ bool readNumber(string value, int& number)
 }
 
 // Reads and validates one saved account
-bool readAccount(string line, Account& account)
+static bool readAccount(string line, Account& account)
 {
     stringstream ss(line);
     vector<string> fields;
@@ -56,7 +59,8 @@ bool readAccount(string line, Account& account)
     account.username = fields[3];
     account.password = fields[4];
 
-    if (account.role != "ADMIN" && account.role != "MEMBER")
+    if (account.role != "ADMIN" &&
+        account.role != "MEMBER")
         return false;
 
     if (!readNumber(fields[1], account.id))
@@ -68,10 +72,13 @@ bool readAccount(string line, Account& account)
     if (!readNumber(fields[6], account.overdue))
         return false;
 
-    if (account.id <= 0 || account.onTime < 0 || account.overdue < 0)
+    if (account.id <= 0 ||
+        account.onTime < 0 ||
+        account.overdue < 0)
         return false;
 
-    if (account.name.empty() || account.username.empty() ||
+    if (account.name.empty() ||
+        account.username.empty() ||
         account.password.empty())
         return false;
 
@@ -79,16 +86,19 @@ bool readAccount(string line, Account& account)
 }
 
 // Converts account information into the saved file format
-string accountToLine(Account account)
+static string accountToLine(Account account)
 {
-    return account.role + "|" + to_string(account.id) + "|" +
-           account.name + "|" + account.username + "|" +
-           account.password + "|" + to_string(account.onTime) +
-           "|" + to_string(account.overdue);
+    return account.role + "|" +
+           to_string(account.id) + "|" +
+           account.name + "|" +
+           account.username + "|" +
+           account.password + "|" +
+           to_string(account.onTime) + "|" +
+           to_string(account.overdue);
 }
 
 // Checks whether a field contains a valid value
-bool validField(string value)
+static bool validField(string value)
 {
     return !value.empty() &&
            value.find('|') == string::npos &&
@@ -103,18 +113,29 @@ AuthenticationSystem::AuthenticationSystem(string fname)
 }
 
 // Registers a new user
-bool AuthenticationSystem::signup(int id, string name, string username,
-                                  string password, string role)
+bool AuthenticationSystem::signup(
+    int id, string name, string username,
+    string password, string role)
 {
-    if (id <= 0 || (role != "ADMIN" && role != "MEMBER"))
+    if (id <= 0 ||
+        (role != "ADMIN" && role != "MEMBER"))
         return false;
 
-    if (!validField(name) || !validField(username) ||
+    if (!validField(name) ||
+        !validField(username) ||
         !validField(password))
         return false;
 
-    // Checks existing accounts for duplicate IDs and usernames
+    // Checks existing accounts for duplicates
     ifstream fin(filename);
+
+    error_code ec;
+
+    if (!fin && (filesystem::exists(filename, ec) || ec))
+    {
+        return false;
+    }
+
     string line;
     Account account;
 
@@ -122,8 +143,11 @@ bool AuthenticationSystem::signup(int id, string name, string username,
     {
         if (readAccount(line, account))
         {
-            if (account.id == id || account.username == username)
+            if (account.id == id ||
+                account.username == username)
+            {
                 return false;
+            }
         }
     }
 
@@ -132,7 +156,7 @@ bool AuthenticationSystem::signup(int id, string name, string username,
 
     fin.close();
 
-    // Saves the new account
+    // Opens the file without deleting existing accounts
     ofstream fout(filename, ios::app);
 
     if (!fout)
@@ -148,6 +172,7 @@ bool AuthenticationSystem::signup(int id, string name, string username,
     newAccount.onTime = 0;
     newAccount.overdue = 0;
 
+    // Saves the new account
     fout << accountToLine(newAccount) << endl;
 
     if (!fout)
@@ -155,11 +180,12 @@ bool AuthenticationSystem::signup(int id, string name, string username,
 
     fout.close();
 
-    return true;
+    return !fout;
 }
 
 // Checks login details and returns the matching user
-User* AuthenticationSystem::login(string username, string password)
+User* AuthenticationSystem::login(
+    string username, string password)
 {
     ifstream fin(filename);
 
@@ -178,17 +204,28 @@ User* AuthenticationSystem::login(string username, string password)
             {
                 fin.close();
 
+                // Creates an Admin object
                 if (account.role == "ADMIN")
                 {
-                    return new Admin(account.id, account.name,
-                                     account.username, account.password);
+                    return new Admin(
+                        account.id,
+                        account.name,
+                        account.username,
+                        account.password
+                    );
                 }
 
+                // Creates a Member object with saved statistics
                 if (account.role == "MEMBER")
                 {
-                    return new Member(account.id, account.name,
-                                      account.username, account.password,
-                                      account.onTime, account.overdue);
+                    return new Member(
+                        account.id,
+                        account.name,
+                        account.username,
+                        account.password,
+                        account.onTime,
+                        account.overdue
+                    );
                 }
             }
         }
@@ -200,7 +237,8 @@ User* AuthenticationSystem::login(string username, string password)
 }
 
 // Updates and saves a member's return statistics
-bool AuthenticationSystem::updateMemberStats(int id, int onTime, int overdue)
+bool AuthenticationSystem::updateMemberStats(
+    int id, int onTime, int overdue)
 {
     if (id <= 0 || onTime < 0 || overdue < 0)
         return false;
@@ -220,11 +258,14 @@ bool AuthenticationSystem::updateMemberStats(int id, int onTime, int overdue)
     {
         if (readAccount(line, account))
         {
-            if (account.id == id && account.role == "MEMBER")
+            if (account.id == id &&
+                account.role == "MEMBER")
             {
                 account.onTime = onTime;
                 account.overdue = overdue;
+
                 line = accountToLine(account);
+
                 found = true;
             }
         }
@@ -240,8 +281,9 @@ bool AuthenticationSystem::updateMemberStats(int id, int onTime, int overdue)
     if (!found)
         return false;
 
-    // Writes the updated accounts to a temporary file
+    // Writes updated accounts to a temporary file
     string tempFilename = filename + ".tmp";
+
     ofstream fout(tempFilename);
 
     if (!fout)
@@ -255,9 +297,12 @@ bool AuthenticationSystem::updateMemberStats(int id, int onTime, int overdue)
     fout.close();
 
     if (!fout)
+    {
+        remove(tempFilename.c_str());
         return false;
+    }
 
-    // Replaces the old account file with the updated file
+    // Replaces the old file with the updated file
     if (rename(tempFilename.c_str(), filename.c_str()) != 0)
     {
         remove(tempFilename.c_str());

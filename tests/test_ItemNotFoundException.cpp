@@ -9,6 +9,7 @@ int main()
 {
     bool exceptionCaught = false;
 
+    // Test 1: Default error message
     try
     {
         throw ItemNotFoundException();
@@ -19,6 +20,22 @@ int main()
 
         assert(string(e.what()) ==
                "Error: Library item not found!");
+    }
+
+    assert(exceptionCaught);
+
+    exceptionCaught = false;
+
+    // Test 2: Custom message and inheritance
+    try
+    {
+        throw ItemNotFoundException("Invalid item ID");
+    }
+    catch (const LibraryException& e)
+    {
+        exceptionCaught = true;
+
+        assert(string(e.what()) == "Invalid item ID");
     }
 
     assert(exceptionCaught);
