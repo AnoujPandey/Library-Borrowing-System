@@ -13,15 +13,19 @@ namespace MenuInput
     {
         std::cout << prompt;
 
-        if (!std::getline(std::cin, value))
+        std::string line;
+
+        if (!std::getline(std::cin, line))
             return false;
 
-        if (value.find_first_not_of(" \t") == std::string::npos ||
-            value.find_first_of("|,\r\n") != std::string::npos)
+        if (line.find_first_not_of(" \t") == std::string::npos ||
+            line.find_first_of("|,\r\n") != std::string::npos)
         {
             std::cout << "Invalid text.\n";
             return false;
         }
+
+        value = line;
 
         return true;
     }
@@ -39,15 +43,18 @@ namespace MenuInput
 
         std::istringstream input(line);
 
+        T parsed{};
         char extra;
 
-        if (!(input >> value) ||
+        if (!(input >> parsed) ||
             (input >> extra) ||
-            !std::isfinite(static_cast<double>(value)))
+            !std::isfinite(static_cast<double>(parsed)))
         {
             std::cout << "Invalid number.\n";
             return false;
         }
+
+        value = parsed;
 
         return true;
     }

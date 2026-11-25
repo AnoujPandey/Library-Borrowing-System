@@ -1,12 +1,27 @@
 #include "User.h"
+#include <stdexcept>
 
-// Constructor
-User::User(int id, string n, string user, string pass)
+using namespace std;
+
+// Constructor initializes and validates user information
+User::User(int id, const string& n,
+           const string& user, const string& pass)
+    : userId(id), name(n), username(user), password(pass)
 {
-    userId = id;
-    name = n;
-    username = user;
-    password = pass;
+    if (id <= 0)
+        throw invalid_argument("User ID must be positive.");
+
+    if (n.find_first_not_of(" \t") == string::npos ||
+        n.find_first_of("|\r\n") != string::npos)
+        throw invalid_argument("Invalid user name.");
+
+    if (user.find_first_not_of(" \t") == string::npos ||
+        user.find_first_of("|\r\n") != string::npos)
+        throw invalid_argument("Invalid username.");
+
+    if (pass.find_first_not_of(" \t") == string::npos ||
+        pass.find_first_of("|\r\n") != string::npos)
+        throw invalid_argument("Invalid password.");
 }
 
 // Returns the user ID
@@ -28,10 +43,11 @@ string User::getUsername() const
 }
 
 // Checks whether the entered password matches
-bool User::checkPassword(string enteredPassword) const
+bool User::checkPassword(const string& enteredPassword) const
 {
     return password == enteredPassword;
 }
+
 // Returns the password for saving user information
 string User::getPasswordForSerialization() const
 {
@@ -39,6 +55,4 @@ string User::getPasswordForSerialization() const
 }
 
 // Virtual destructor
-User::~User()
-{
-}
+User::~User() = default;

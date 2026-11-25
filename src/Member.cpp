@@ -3,22 +3,32 @@
 #include "MenuInput.h"
 #include "ItemNotFoundException.h"
 #include <iostream>
+#include <stdexcept>
+#include <exception>
 
-// Constructor stores member information
-Member::Member(int id, string n, string user, string pass)
-    : User(id, n, user, pass)
+using namespace std;
+
+// Constructor creates a new member with zero return statistics
+Member::Member(int id, const string& n,
+               const string& user, const string& pass)
+    : Member(id, n, user, pass, 0, 0)
 {
-    booksReturnedOnTime = 0;
-    overdueReturns = 0;
 }
 
 // Constructor restores saved member information
-Member::Member(int id, string n, string user, string pass,
+Member::Member(int id, const string& n,
+               const string& user, const string& pass,
                int onTime, int overdue)
-    : User(id, n, user, pass)
+    : User(id, n, user, pass),
+      booksReturnedOnTime(onTime),
+      overdueReturns(overdue)
 {
-    booksReturnedOnTime = onTime;
-    overdueReturns = overdue;
+    if (onTime < 0 || overdue < 0)
+    {
+        throw invalid_argument(
+            "Return statistics cannot be negative."
+        );
+    }
 }
 
 // Records a book returned on time
@@ -36,7 +46,8 @@ void Member::recordOverdueReturn()
 // Checks whether the member qualifies as a Good Reader
 bool Member::isGoodReader() const
 {
-    return booksReturnedOnTime >= 5 && overdueReturns == 0;
+    return booksReturnedOnTime >= 5 &&
+           overdueReturns == 0;
 }
 
 // Returns the number of books returned on time
@@ -49,6 +60,100 @@ int Member::getOnTimeReturns() const
 int Member::getOverdueReturns() const
 {
     return overdueReturns;
+}
+
+// Displays all available library items
+void Member::viewAvailableItems(Library& lib) const
+{
+    bool found = false;
+
+    cout << "\n------ Available Items ------" << endl;
+
+    for (int i = 0; i < lib.getItemXCount(); i++)
+    {
+        LibraryItem* item = lib.getItem(i);
+
+        if (item && item->isAvailable())
+        {
+            item->displayInfo();
+            found = true;
+        }
+    }
+
+    if (!found)
+    {
+        cout << "No available items found." << endl;
+    }
+}
+
+// Borrows a library item
+void Member::borrowItem(Library& lib)
+{
+    int id;
+
+    if (!MenuInput::number("Item ID: ", id))
+        return;
+
+    if (id <= 0)
+    {
+        cout << "Item ID must be positive." << endl;
+        return;
+    }
+
+    // Library manages borrowing and availability
+    lib.borrowItem(id, getUserId());
+
+    cout << "Item borrowed successfully." << endl;
+}
+
+// Returns a library item
+void Member::returnItem(Library& lib)
+{
+    int id;
+
+    if (!MenuInput::number("Item ID: ", id))
+        return;
+
+    if (id <= 0)
+    {
+        cout << "Item ID must be positive." << endl;
+        return;
+    }
+
+    LibraryItem* item = lib.searchItem(id);
+
+    if (!item)
+        throw ItemNotFoundException();
+
+    // Checks whether this member borrowed the item
+    if (item->isAvailable() ||
+        item->getBorrowedBy() != getUserId())
+    {
+        cout << "You have not borrowed this item." << endl;
+        return;
+    }
+
+    // Library handles returning and updating member statistics
+    lib.returnItem(id);
+
+    cout << "Item returned successfully." << endl;
+}
+
+// Displays member return statistics and Good Reader status
+void Member::displayGoodReaderStatus() const
+{
+    cout << "\n------ Good Reader Status ------" << endl;
+
+    cout << "On-time returns: "
+         << getOnTimeReturns() << endl;
+
+    cout << "Overdue returns: "
+         << getOverdueReturns() << endl;
+
+    cout << "Good Reader: "
+         << (isGoodReader() ? "Yes" : "No") << endl;
+
+    cout << "--------------------------------" << endl;
 }
 
 // Displays and manages the member menu
@@ -64,7 +169,7 @@ void Member::showMenu(Library& lib)
         cout << "5. Logout" << endl;
         cout << "-------------------------" << endl;
 
-        int choice, id;
+        int choice;
 
         if (!MenuInput::number("Choice: ", choice))
         {
@@ -79,77 +184,23 @@ void Member::showMenu(Library& lib)
             switch (choice)
             {
                 case 1:
-                {
-                    for (int i = 0; i < lib.getItemXCount(); i++)
-                    {
-                        LibraryItem* item = lib.getItem(i);
-
-                        if (item && item->isAvailable())
-                        {
-                            item->displayInfo();
-                        }
-                    }
-
+                    viewAvailableItems(lib);
                     break;
-                }
 
                 case 2:
-                {
-                    if (MenuInput::number("Item ID: ", id)
-                        && id > 0)
-                    {
-                        lib.borrowItem(id, getUserId());
-                    }
-
+                    borrowItem(lib);
                     break;
-                }
 
                 case 3:
-                {
-                    if (!MenuInput::number("Item ID: ", id)
-                        || id <= 0)
-                    {
-                        break;
-                    }
-
-                    LibraryItem* item = lib.searchItem(id);
-
-                    if (!item)
-                    {
-                        throw ItemNotFoundException();
-                    }
-
-                    if (item->isAvailable() ||
-                        item->getBorrowedBy() != getUserId())
-                    {
-                        cout << "You have not borrowed this item."
-                             << endl;
-
-                        break;
-                    }
-
-                    // Library updates the member's return statistics
-                    lib.returnItem(id);
-
+                    returnItem(lib);
                     break;
-                }
 
                 case 4:
-                {
-                    cout << "\nOn-time returns: "
-                         << getOnTimeReturns() << endl;
-
-                    cout << "Overdue returns: "
-                         << getOverdueReturns() << endl;
-
-                    cout << "Good Reader: "
-                         << (isGoodReader() ? "Yes" : "No")
-                         << endl;
-
+                    displayGoodReaderStatus();
                     break;
-                }
 
                 case 5:
+                    cout << "Logged out successfully." << endl;
                     return;
 
                 default:
@@ -158,7 +209,8 @@ void Member::showMenu(Library& lib)
         }
         catch (const exception& e)
         {
-            cout << e.what() << endl;
+            cout << "Operation failed: "
+                 << e.what() << endl;
         }
     }
 }
@@ -166,8 +218,11 @@ void Member::showMenu(Library& lib)
 // Converts member information into a saved string
 string Member::toFileString() const
 {
-    return "MEMBER|" + to_string(userId) + "|" + name + "|" +
-           getUsername() + "|" + getPasswordForSerialization() +
-           "|" + to_string(booksReturnedOnTime) + "|" +
+    return "MEMBER|" +
+           to_string(getUserId()) + "|" +
+           getName() + "|" +
+           getUsername() + "|" +
+           getPasswordForSerialization() + "|" +
+           to_string(booksReturnedOnTime) + "|" +
            to_string(overdueReturns);
 }

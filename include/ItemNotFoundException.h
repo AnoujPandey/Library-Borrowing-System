@@ -2,14 +2,15 @@
 #define ITEM_NOT_FOUND_EXCEPTION_H
 
 #include "LibraryException.h"
+#include <string>
 
 // Exception thrown when a requested library item cannot be found
 class ItemNotFoundException : public LibraryException
 {
 public:
     explicit ItemNotFoundException(
-        const std::string& message = "Error: Library item not found!")
-        : LibraryException(message)
+        const std::string& msg = "Error: Library item not found!")
+        : LibraryException(msg)
     {
     }
 };

@@ -3,18 +3,27 @@
 
 #include "User.h"
 
-// Admin class stores information and functions for library administrators
+// Admin class manages library administration
 class Admin : public User
 {
+private:
+    // Adds a Book, Magazine or Ebook
+    void addItem(Library& lib, int choice);
+
+    // Removes a library item
+    void removeItem(Library& lib);
+
 public:
-    // Constructor stores admin information
-    Admin(int id, string n, string user, string pass);
+    // Constructor
+    Admin(int id, const std::string& n,
+          const std::string& user,
+          const std::string& pass);
 
     // Displays the admin menu
     void showMenu(Library& lib) override;
 
     // Converts admin information into a saved string
-    string toFileString() const override;
+    std::string toFileString() const override;
 };
 
 #endif

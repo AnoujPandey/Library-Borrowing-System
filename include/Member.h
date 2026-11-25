@@ -3,19 +3,29 @@
 
 #include "User.h"
 
-// Member class stores information about library members
+// Member class manages library member information
 class Member : public User
 {
 private:
     int booksReturnedOnTime;
     int overdueReturns;
 
+    // Member menu operations
+    void viewAvailableItems(Library& lib) const;
+    void borrowItem(Library& lib);
+    void returnItem(Library& lib);
+    void displayGoodReaderStatus() const;
+
 public:
-    // Constructor stores member information
-    Member(int id, string n, string user, string pass);
+    // Constructor creates a new member
+    Member(int id, const std::string& n,
+           const std::string& user,
+           const std::string& pass);
 
     // Constructor restores saved member information
-    Member(int id, string n, string user, string pass,
+    Member(int id, const std::string& n,
+           const std::string& user,
+           const std::string& pass,
            int onTime, int overdue);
 
     // Records a book returned on time
@@ -24,20 +34,18 @@ public:
     // Records a book returned late
     void recordOverdueReturn();
 
-    // Checks whether the member qualifies as a Good Reader
+    // Checks Good Reader status
     bool isGoodReader() const;
 
-    // Returns the number of books returned on time
+    // Returns member statistics
     int getOnTimeReturns() const;
-
-    // Returns the number of overdue returns
     int getOverdueReturns() const;
 
     // Displays the member menu
     void showMenu(Library& lib) override;
 
     // Converts member information into a saved string
-    string toFileString() const override;
+    std::string toFileString() const override;
 };
 
 #endif
