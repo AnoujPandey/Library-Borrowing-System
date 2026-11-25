@@ -3,271 +3,298 @@
 #include "Book.h"
 #include "Magazine.h"
 #include "Ebook.h"
+
 #include <fstream>
 #include <sstream>
+#include <string>
 #include <vector>
 #include <set>
 #include <memory>
 #include <filesystem>
 #include <cmath>
-#include <utility>
 
 using namespace std;
 
 namespace fs = filesystem;
 
-namespace
-{
+namespace {
+
     const fs::path ITEM_FILE = "data/items.txt";
-    constexpr int MAX_ITEMS = 100;
+    const int MAX_ITEMS = 100;
 
-    // Converts saved text into a numeric value
-    template<class T>
-    T readNumber(const string& field)
-    {
-        istringstream input(field);
+    // Convert string into a number
+    template <typename T>
+    T readNumber(const string& text) {
 
+        stringstream ss(text);
         T value{};
         char extra;
 
-        if (!(input >> value) || (input >> extra))
-            throw FileIOException("Invalid numeric item field.");
+        if (!(ss >> value) || (ss >> extra)) {
+            throw FileIOException("Invalid number: " + text);
+        }
 
         return value;
     }
 
-    // Validates saved text fields
-    bool validText(const string& field)
-    {
-        return field.find_first_not_of(" \t") != string::npos &&
-               field.find_first_of("|\r\n") == string::npos;
+    // Validate text fields
+    bool validText(const string& text) {
+
+        return text.find_first_not_of(" \t") != string::npos
+            && text.find_first_of("|\r\n") == string::npos;
     }
 
-    // Reconstructs a library item from its saved record
-    unique_ptr<LibraryItem> parseItem(string line)
-    {
-        // Supports Windows CRLF files
-        if (!line.empty() && line.back() == '\r')
+    // Convert a saved record into a library item
+    unique_ptr<LibraryItem> parseItem(string line) {
+
+        // Handle Windows line endings
+        if (!line.empty() && line.back() == '\r') {
             line.pop_back();
+        }
 
-        if (line.empty() || line.back() == '|')
+        if (line.empty() || line.back() == '|') {
             throw FileIOException("Invalid item record.");
+        }
 
-        istringstream input(line);
-
+        stringstream ss(line);
         vector<string> fields;
         string field;
 
-        while (getline(input, field, '|'))
+        while (getline(ss, field, '|')) {
             fields.push_back(field);
+        }
 
-        if (fields.size() < 7)
+        if (fields.size() < 7) {
             throw FileIOException("Incomplete item record.");
+        }
 
-        // Reads common library item information
+        string type = fields[0];
         int id = readNumber<int>(fields[1]);
+        string title = fields[2];
         int available = readNumber<int>(fields[3]);
         int borrower = readNumber<int>(fields[4]);
-        int due = readNumber<int>(fields[5]);
+        int dueDay = readNumber<int>(fields[5]);
 
-        if (id <= 0 ||
-            !validText(fields[2]) ||
-            (available != 0 && available != 1))
-        {
+        // Validate common information
+        if (id <= 0 || !validText(title)) {
             throw FileIOException("Invalid item information.");
         }
 
-        // Validates the borrowing state
-        if ((available == 1 &&
-             (borrower != -1 || due != -1)) ||
-            (available == 0 &&
-             (borrower <= 0 || due < 0)))
-        {
+        if (available != 0 && available != 1) {
+            throw FileIOException("Invalid availability.");
+        }
+
+        // Validate borrowing information
+        if (available == 1 &&
+            (borrower != -1 || dueDay != -1)) {
+
+            throw FileIOException("Invalid available item state.");
+        }
+
+        if (available == 0 &&
+            (borrower <= 0 || dueDay < 0)) {
+
             throw FileIOException("Invalid borrowing state.");
         }
 
         unique_ptr<LibraryItem> item;
 
-        // Restores a Book
-        if (fields[0] == "BOOK" &&
-            fields.size() == 7 &&
-            validText(fields[6]))
-        {
+        // Create Book object
+        if (type == "BOOK") {
+
+            if (fields.size() != 7 || !validText(fields[6])) {
+                throw FileIOException("Invalid book record.");
+            }
+
             item = make_unique<Book>(
-                id, fields[2], fields[6]
+                id, title, fields[6]
             );
         }
 
-        // Restores a Magazine
-        else if (fields[0] == "MAGAZINE" &&
-                 fields.size() == 7)
-        {
+        // Create Magazine object
+        else if (type == "MAGAZINE") {
+
+            if (fields.size() != 7) {
+                throw FileIOException("Invalid magazine record.");
+            }
+
             int issue = readNumber<int>(fields[6]);
 
-            if (issue <= 0)
+            if (issue <= 0) {
                 throw FileIOException("Invalid magazine issue.");
+            }
 
             item = make_unique<Magazine>(
-                id, fields[2], issue
+                id, title, issue
             );
         }
 
-        // Restores an Ebook
-        else if (fields[0] == "EBOOK" &&
-                 fields.size() == 9 &&
-                 validText(fields[6]) &&
-                 validText(fields[7]))
-        {
+        // Create Ebook object
+        else if (type == "EBOOK") {
+
+            if (fields.size() != 9 ||
+                !validText(fields[6]) ||
+                !validText(fields[7])) {
+
+                throw FileIOException("Invalid ebook record.");
+            }
+
             double size = readNumber<double>(fields[8]);
 
-            if (!isfinite(size) || size <= 0)
-                throw FileIOException("Invalid Ebook size.");
+            if (!isfinite(size) || size <= 0) {
+                throw FileIOException("Invalid ebook size.");
+            }
 
             item = make_unique<Ebook>(
-                id, fields[2], fields[6],
-                fields[7], size
+                id, title, fields[6], fields[7], size
             );
         }
 
-        else
-        {
-            throw FileIOException(
-                "Invalid item type or fields."
-            );
+        else {
+            throw FileIOException("Unknown item type: " + type);
         }
 
-        // Restores saved borrowing information
-        if (available == 0)
-            item->borrow(borrower, due);
+        // Restore borrowing information
+        if (available == 0) {
+            item->borrow(borrower, dueDay);
+        }
 
         return item;
     }
 }
 
-// Saves all library items
-void FileManager::saveItems(const Library& lib)
-{
-    // Validates records before changing the saved file
-    vector<string> records;
 
-    for (int i = 0; i < lib.getItemXCount(); i++)
-    {
-        string record = lib.getItem(i)->toFileString();
+// Save all library items
+void FileManager::saveItems(const Library& lib) {
+
+    vector<string> records;
+    set<int> ids;
+
+    // Validate items before saving
+    for (int i = 0; i < lib.getItemXCount(); i++) {
+
+        LibraryItem* item = lib.getItem(i);
+
+        if (item == nullptr) {
+            throw FileIOException("Invalid item pointer.");
+        }
+
+        if (!ids.insert(item->getItemId()).second) {
+            throw FileIOException("Duplicate item ID.");
+        }
+
+        string record = item->toFileString();
 
         parseItem(record);
 
         records.push_back(record);
     }
 
-    // Creates the data directory when needed
     error_code ec;
 
-    fs::create_directories(ITEM_FILE.parent_path(), ec);
+    // Create data folder
+    fs::create_directories("data", ec);
 
-    if (ec)
-        throw FileIOException("Cannot create data directory.");
-
-    // Writes records into a temporary file
-    fs::path temp = ITEM_FILE.string() + ".tmp";
-
-    if (fs::exists(temp, ec) || ec)
-    {
-        throw FileIOException(
-            "Temporary item file already exists or is inaccessible."
-        );
+    if (ec) {
+        throw FileIOException("Cannot create data folder.");
     }
 
-    ofstream file(temp);
+    fs::path tempFile = "data/items.txt.tmp";
 
-    if (!file)
-    {
-        throw FileIOException(
-            "Cannot create temporary item file."
-        );
+    // Protect an existing temporary file
+    if (fs::exists(tempFile, ec) || ec) {
+        throw FileIOException("Temporary file already exists or is inaccessible.");
     }
 
-    for (const string& record : records)
+    ofstream file(tempFile);
+
+    if (!file.is_open()) {
+        throw FileIOException("Cannot open temporary item file.");
+    }
+
+    // Write all records
+    for (const string& record : records) {
         file << record << '\n';
+    }
 
     file.close();
 
-    // Checks whether writing succeeded
-    if (file.fail())
-    {
-        fs::remove(temp, ec);
+    if (file.fail()) {
 
-        throw FileIOException("Cannot write item data.");
+        fs::remove(tempFile, ec);
+
+        throw FileIOException("Error writing item data.");
     }
 
-    // Replaces the original file after successful writing
-    fs::rename(temp, ITEM_FILE, ec);
+    // Replace original file after successful writing
+    fs::rename(tempFile, ITEM_FILE, ec);
 
-    if (ec)
-    {
-        fs::remove(temp, ec);
+    if (ec) {
+
+        fs::remove(tempFile, ec);
 
         throw FileIOException("Cannot replace items.txt.");
     }
 }
 
-// Restores all saved library items
-void FileManager::loadItems(Library& lib)
-{
-    if (lib.getItemXCount() != 0)
-    {
-        throw FileIOException(
-            "Load items into an empty library."
-        );
+
+// Load all library items
+void FileManager::loadItems(Library& lib) {
+
+    if (lib.getItemXCount() != 0) {
+        throw FileIOException("Library must be empty before loading.");
     }
 
     ifstream file(ITEM_FILE);
 
-    if (!file)
-    {
+    if (!file.is_open()) {
+
         error_code ec;
 
-        // Allows the first program execution
-        if (!fs::exists(ITEM_FILE, ec) && !ec)
+        // Allow first execution without saved data
+        if (!fs::exists(ITEM_FILE, ec) && !ec) {
             return;
+        }
 
         throw FileIOException("Cannot open items.txt.");
     }
 
-    vector<unique_ptr<LibraryItem>> pending;
+    vector<unique_ptr<LibraryItem>> pendingItems;
     set<int> ids;
 
     string line;
 
-    while (getline(file, line))
-    {
-        // Ignores blank lines
-        if (line.find_first_not_of(" \t\r") == string::npos)
+    while (getline(file, line)) {
+
+        // Skip empty lines
+        if (line.find_first_not_of(" \t\r") == string::npos) {
             continue;
+        }
 
         auto item = parseItem(line);
 
-        // Prevents duplicate saved item IDs
-        if (!ids.insert(item->getItemId()).second)
+        // Check duplicate IDs
+        if (!ids.insert(item->getItemId()).second) {
             throw FileIOException("Duplicate saved item ID.");
-
-        // Checks library capacity
-        if (pending.size() >= MAX_ITEMS)
-        {
-            throw FileIOException(
-                "Saved items exceed library capacity."
-            );
         }
 
-        pending.push_back(std::move(item));
+        // Check library capacity
+        if (pendingItems.size() >= MAX_ITEMS) {
+            throw FileIOException("Library capacity exceeded.");
+        }
+
+        pendingItems.push_back(std::move(item));
     }
 
-    if (file.bad() || !file.eof())
-        throw FileIOException("Cannot read item data.");
+    if (file.bad() || !file.eof()) {
+        throw FileIOException("Error reading items.txt.");
+    }
 
-    // Transfers ownership after all records are validated
-    for (auto& item : pending)
-    {
+    // Add items after all records are validated
+    for (auto& item : pendingItems) {
+
         lib.addItem(item.get());
+
         item.release();
     }
 }
