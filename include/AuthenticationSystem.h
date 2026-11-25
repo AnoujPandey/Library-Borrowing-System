@@ -3,24 +3,25 @@
 
 #include "User.h"
 #include <string>
-using namespace std;
 
-// AuthenticationSystem handles user signup and login
+// Handles user registration, login and account persistence
 class AuthenticationSystem
 {
 private:
-    string filename;
+    std::string filename;
 
 public:
-    // Constructor stores the filename
-    AuthenticationSystem(string fname);
+    explicit AuthenticationSystem(const std::string& fname);
 
-    // Registers a new user
-    bool signup(int id, string name, string username,
-                string password, string role);
+    // Admin registration must be restricted by the caller
+    bool signup(int id, const std::string& name,
+                const std::string& username,
+                const std::string& password,
+                const std::string& role);
 
-    // Checks login details and returns the matching user
-    User* login(string username, string password);
+    // Caller owns the returned object; nullptr means login failed
+    User* login(const std::string& username,
+                const std::string& password);
 
     // Updates and saves a member's return statistics
     bool updateMemberStats(int id, int onTime, int overdue);

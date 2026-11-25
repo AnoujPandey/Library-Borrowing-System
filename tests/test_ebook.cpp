@@ -20,7 +20,7 @@ int main() {
 
     // Test serialization
     assert(ebook.toFileString() ==
-           "EBOOK|101|Clean Code|1|-1|-1|Robert Martin|PDF|5.500000");
+       "EBOOK|101|Clean Code|1|-1|-1|Robert Martin|PDF|5.5");
 
     cout << "All Ebook tests passed!" << endl;
 

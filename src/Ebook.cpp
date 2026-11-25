@@ -1,5 +1,8 @@
 #include "Ebook.h"
 #include <iostream>
+#include <sstream>
+#include <iomanip>
+#include <limits>
 
 Ebook::Ebook(int id, const string& title,
              const string& author,
@@ -34,7 +37,13 @@ void Ebook::displayInfo() const {
          << (isAvailable() ? "Yes" : "No") << endl;
 }
 
-string Ebook::toFileString() const {
+string Ebook::toFileString() const
+{
+    ostringstream size;
+
+    size << setprecision(numeric_limits<double>::max_digits10)
+         << fileSizeMB;
+
     return "EBOOK|" +
            to_string(getItemId()) + "|" +
            getTitle() + "|" +
@@ -43,5 +52,5 @@ string Ebook::toFileString() const {
            to_string(getDueDay()) + "|" +
            author + "|" +
            fileFormat + "|" +
-           to_string(fileSizeMB);
+           size.str();
 }
