@@ -1,4 +1,7 @@
 #include "Member.h"
+#include "Library.h"
+#include "MenuInput.h"
+#include "ItemNotFoundException.h"
 #include <iostream>
 
 // Constructor stores member information
@@ -48,23 +51,123 @@ int Member::getOverdueReturns() const
     return overdueReturns;
 }
 
-// Displays the member menu
+// Displays and manages the member menu
 void Member::showMenu(Library& lib)
 {
-    cout << "\n------ Member Menu ------" << endl;
-    cout << "1. View Available Items" << endl;
-    cout << "2. Borrow an Item" << endl;
-    cout << "3. Return an Item" << endl;
-    cout << "4. View Good Reader Status" << endl;
-    cout << "5. Logout" << endl;
-    cout << "-------------------------" << endl;
+    while (true)
+    {
+        cout << "\n------ Member Menu ------" << endl;
+        cout << "1. View Available Items" << endl;
+        cout << "2. Borrow an Item" << endl;
+        cout << "3. Return an Item" << endl;
+        cout << "4. View Good Reader Status" << endl;
+        cout << "5. Logout" << endl;
+        cout << "-------------------------" << endl;
+
+        int choice, id;
+
+        if (!MenuInput::number("Choice: ", choice))
+        {
+            if (!cin)
+                return;
+
+            continue;
+        }
+
+        try
+        {
+            switch (choice)
+            {
+                case 1:
+                {
+                    for (int i = 0; i < lib.getItemXCount(); i++)
+                    {
+                        LibraryItem* item = lib.getItem(i);
+
+                        if (item && item->isAvailable())
+                        {
+                            item->displayInfo();
+                        }
+                    }
+
+                    break;
+                }
+
+                case 2:
+                {
+                    if (MenuInput::number("Item ID: ", id)
+                        && id > 0)
+                    {
+                        lib.borrowItem(id, getUserId());
+                    }
+
+                    break;
+                }
+
+                case 3:
+                {
+                    if (!MenuInput::number("Item ID: ", id)
+                        || id <= 0)
+                    {
+                        break;
+                    }
+
+                    LibraryItem* item = lib.searchItem(id);
+
+                    if (!item)
+                    {
+                        throw ItemNotFoundException();
+                    }
+
+                    if (item->isAvailable() ||
+                        item->getBorrowedBy() != getUserId())
+                    {
+                        cout << "You have not borrowed this item."
+                             << endl;
+
+                        break;
+                    }
+
+                    // Library updates the member's return statistics
+                    lib.returnItem(id);
+
+                    break;
+                }
+
+                case 4:
+                {
+                    cout << "\nOn-time returns: "
+                         << getOnTimeReturns() << endl;
+
+                    cout << "Overdue returns: "
+                         << getOverdueReturns() << endl;
+
+                    cout << "Good Reader: "
+                         << (isGoodReader() ? "Yes" : "No")
+                         << endl;
+
+                    break;
+                }
+
+                case 5:
+                    return;
+
+                default:
+                    cout << "Invalid choice." << endl;
+            }
+        }
+        catch (const exception& e)
+        {
+            cout << e.what() << endl;
+        }
+    }
 }
 
 // Converts member information into a saved string
 string Member::toFileString() const
 {
     return "MEMBER|" + to_string(userId) + "|" + name + "|" +
-           getUsername() + "|" + getPasswordForSerialization() + "|" +
-           to_string(booksReturnedOnTime) + "|" +
+           getUsername() + "|" + getPasswordForSerialization() +
+           "|" + to_string(booksReturnedOnTime) + "|" +
            to_string(overdueReturns);
 }

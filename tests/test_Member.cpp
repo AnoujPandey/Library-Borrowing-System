@@ -8,7 +8,9 @@ using namespace std;
 int main()
 {
     // Test 1: Normal constructor
-    Member member(101, "Anouj", "anouj123", "password123");
+    Member member(
+        101, "Anouj", "anouj123", "password123"
+    );
 
     assert(member.getUserId() == 101);
     assert(member.getName() == "Anouj");
@@ -49,6 +51,14 @@ int main()
     );
 
     assert(overdueMember.isGoodReader() == false);
+
+    // Test 6: Member serialization
+    assert(restoredMember.toFileString() ==
+           "MEMBER|102|Test Member|test123|pass123|6|0");
+
+    // Test 7: Password verification
+    assert(member.checkPassword("password123"));
+    assert(!member.checkPassword("wrong"));
 
     cout << "All Member class tests passed!" << endl;
 
