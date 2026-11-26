@@ -54,7 +54,6 @@ namespace
     // Parses and validates one saved account
     bool readAccount(string line, Account& account)
     {
-        // Supports Windows CRLF files
         if (!line.empty() && line.back() == '\r')
             line.pop_back();
 
@@ -123,20 +122,16 @@ namespace
         if (!fin)
         {
             error_code ec;
-
             bool exists = filesystem::exists(filename, ec);
-
             return allowMissing && !ec && !exists;
         }
 
         set<int> ids;
         set<string> usernames;
-
         string line;
 
         while (getline(fin, line))
         {
-            // Ignores blank lines
             if (line.find_first_not_of(" \t\r") == string::npos)
                 continue;
 
@@ -145,7 +140,6 @@ namespace
             if (!readAccount(line, account))
                 return false;
 
-            // Rejects duplicate IDs or usernames already in the file
             if (!ids.insert(account.id).second ||
                 !usernames.insert(account.username).second)
                 return false;
@@ -161,7 +155,6 @@ namespace
                       const vector<Account>& accounts)
     {
         string tempFilename = filename + ".tmp";
-
         ofstream fout(tempFilename);
 
         if (!fout)
@@ -180,7 +173,6 @@ namespace
             return false;
         }
 
-        // Replaces the original only after writing succeeds
         filesystem::rename(tempFilename, filename, ec);
 
         if (ec)
@@ -193,7 +185,6 @@ namespace
     }
 }
 
-// Constructor initializes the account filename
 AuthenticationSystem::AuthenticationSystem(const string& fname)
     : filename(fname)
 {
@@ -201,7 +192,6 @@ AuthenticationSystem::AuthenticationSystem(const string& fname)
         throw invalid_argument("Account filename cannot be empty.");
 }
 
-// Registers a new account
 bool AuthenticationSystem::signup(
     int id, const string& name,
     const string& username,
@@ -219,11 +209,21 @@ bool AuthenticationSystem::signup(
 
     vector<Account> accounts;
 
-    // A missing file is allowed for the first registration
     if (!loadAccounts(filename, accounts, true))
         return false;
 
-    // Checks for duplicate accounts
+    // Only the first account may be an administrator.
+    // This check lives in the authentication layer so callers
+    // cannot bypass it by calling signup("ADMIN") directly.
+    if (role == "ADMIN")
+    {
+        for (const Account& account : accounts)
+        {
+            if (account.role == "ADMIN")
+                return false;
+        }
+    }
+
     for (const Account& account : accounts)
     {
         if (account.id == id ||
@@ -231,7 +231,6 @@ bool AuthenticationSystem::signup(
             return false;
     }
 
-    // New accounts start with zero return statistics
     accounts.push_back({
         role, id, name, username, password, 0, 0
     });
@@ -239,7 +238,6 @@ bool AuthenticationSystem::signup(
     return saveAccounts(filename, accounts);
 }
 
-// Authenticates a user and restores the correct derived object
 User* AuthenticationSystem::login(
     const string& username,
     const string& password)
@@ -253,14 +251,12 @@ User* AuthenticationSystem::login(
     if (!loadAccounts(filename, accounts, false))
         return nullptr;
 
-    // Searches for matching login details
     for (const Account& account : accounts)
     {
         if (account.username != username ||
             account.password != password)
             continue;
 
-        // Creates an Admin object
         if (account.role == "ADMIN")
         {
             return new Admin(
@@ -271,7 +267,6 @@ User* AuthenticationSystem::login(
             );
         }
 
-        // Creates a Member object with saved statistics
         return new Member(
             account.id,
             account.name,
@@ -285,7 +280,6 @@ User* AuthenticationSystem::login(
     return nullptr;
 }
 
-// Updates and saves the return statistics of an existing member
 bool AuthenticationSystem::updateMemberStats(
     int id, int onTime, int overdue)
 {
@@ -299,7 +293,6 @@ bool AuthenticationSystem::updateMemberStats(
     if (!loadAccounts(filename, accounts, false))
         return false;
 
-    // Finds and updates the matching member
     for (Account& account : accounts)
     {
         if (account.id == id &&
@@ -307,7 +300,6 @@ bool AuthenticationSystem::updateMemberStats(
         {
             account.onTime = onTime;
             account.overdue = overdue;
-
             return saveAccounts(filename, accounts);
         }
     }
