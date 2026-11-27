@@ -2,6 +2,20 @@
 
 C++ OOP II group project — a command-line library borrowing system.
 
+## My Contributions — Anish Kafle
+
+My individual work on this project includes:
+
+- **LibraryItem base class:** Implemented the abstract parent class shared by library items, including common item details, availability and borrowing information, getters, and the borrow/return state operations.
+- **Book class:** Implemented the Book class as a derived class, including author information, item display, and file serialization.
+- **ItemUnavailableException:** Implemented the exception used when an unavailable item is borrowed.
+- **Ebook extension:** Added the Ebook class with author, file-format, and file-size details, including display and serialization support.
+- **Validation and reliability:** Added validation for item IDs, titles, Book/Ebook metadata, and Ebook file sizes; strengthened account-file validation and restricted administrator creation to the initial admin.
+- **Testing and CI:** Added Book, Ebook, validation, and authentication tests, plus a GitHub Actions workflow to build the application and run the tests automatically.
+- **Documentation:** Updated the project instructions and documented the current password-storage limitation.
+
+These are my contributions to the group project; other project features were developed collaboratively by the team.
+
 ## Features
 
 - Admin and member accounts
