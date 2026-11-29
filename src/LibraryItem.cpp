@@ -3,7 +3,9 @@
 #include "LibraryException.h"
 #include <stdexcept>
 
-// Constructor initializes item information
+using namespace std;
+
+// Constructor initializes and validates item information
 LibraryItem::LibraryItem(int id, const string& itemTitle,
                          bool isAvailable, int borrower, int due)
     : itemId(id),
@@ -12,11 +14,18 @@ LibraryItem::LibraryItem(int id, const string& itemTitle,
       borrowedBy(borrower),
       dueDay(due)
 {
+    if (id <= 0)
+        throw invalid_argument("Item ID must be positive.");
+
+    if (title.find_first_not_of(" \t") == string::npos ||
+        title.find_first_of("|\r\n") != string::npos)
+        throw invalid_argument("Invalid item title.");
+
     // Validates the borrowing state
     if ((available && (borrowedBy != -1 || dueDay != -1)) ||
         (!available && (borrowedBy <= 0 || dueDay < 0)))
     {
-        throw std::invalid_argument("Invalid borrowing state.");
+        throw invalid_argument("Invalid borrowing state.");
     }
 }
 
@@ -55,7 +64,7 @@ void LibraryItem::borrow(int userId, int due)
 {
     if (userId <= 0 || due < 0)
     {
-        throw std::invalid_argument(
+        throw invalid_argument(
             "Invalid borrower or due day."
         );
     }

@@ -1,0 +1,34 @@
+name: C++ build and tests
+
+on:
+  push:
+    branches: [main, "anish/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up compiler
+        run: sudo apt-get update && sudo apt-get install -y g++
+
+      - name: Build application
+        run: |
+          mkdir -p build
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude main.cpp src/*.cpp -o build/library_system
+
+      - name: Build and run all unit tests
+        run: |
+          set -e
+          mkdir -p build
+          for file in tests/test_*.cpp
+          do
+            name=$(basename "$file" .cpp)
+            echo "Building and running $name..."
+            g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude "$file" src/*.cpp -o "build/$name"
+            "./build/$name"
+          done

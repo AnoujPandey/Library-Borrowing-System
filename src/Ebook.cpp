@@ -3,6 +3,10 @@
 #include <sstream>
 #include <iomanip>
 #include <limits>
+#include <cmath>
+#include <stdexcept>
+
+using namespace std;
 
 Ebook::Ebook(int id, const string& title,
              const string& author,
@@ -13,21 +17,35 @@ Ebook::Ebook(int id, const string& title,
       fileFormat(format),
       fileSizeMB(fileSizeMB)
 {
+    if (author.find_first_not_of(" \t") == string::npos ||
+        author.find_first_of("|\r\n") != string::npos)
+        throw invalid_argument("Invalid ebook author.");
+
+    if (fileFormat.find_first_not_of(" \t") == string::npos ||
+        fileFormat.find_first_of("|\r\n") != string::npos)
+        throw invalid_argument("Invalid ebook file format.");
+
+    if (!isfinite(fileSizeMB) || fileSizeMB <= 0)
+        throw invalid_argument("Ebook file size must be a positive finite number.");
 }
 
-string Ebook::getAuthor() const {
+string Ebook::getAuthor() const
+{
     return author;
 }
 
-string Ebook::getFileFormat() const {
+string Ebook::getFileFormat() const
+{
     return fileFormat;
 }
 
-double Ebook::getFileSizeMB() const {
+double Ebook::getFileSizeMB() const
+{
     return fileSizeMB;
 }
 
-void Ebook::displayInfo() const {
+void Ebook::displayInfo() const
+{
     cout << "Ebook ID: " << getItemId() << endl;
     cout << "Title: " << getTitle() << endl;
     cout << "Author: " << author << endl;
