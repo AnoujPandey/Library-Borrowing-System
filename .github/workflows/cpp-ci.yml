@@ -17,24 +17,18 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y g++
 
       - name: Build application
-        run: g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude main.cpp src/*.cpp -o library_system
-
-      - name: Build and run Book tests
         run: |
-          g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_book.cpp src/Book.cpp src/LibraryItem.cpp -o test_book
-          ./test_book
+          mkdir -p build
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude main.cpp src/*.cpp -o build/library_system
 
-      - name: Build and run Ebook tests
+      - name: Build and run all unit tests
         run: |
-          g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_ebook.cpp src/Ebook.cpp src/LibraryItem.cpp -o test_ebook
-          ./test_ebook
-
-      - name: Build and run validation tests
-        run: |
-          g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_validation.cpp src/Book.cpp src/Ebook.cpp src/LibraryItem.cpp -o test_validation
-          ./test_validation
-
-      - name: Build and run authentication tests
-        run: |
-          g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_authentication.cpp src/*.cpp -o test_authentication
-          ./test_authentication
+          set -e
+          mkdir -p build
+          for file in tests/test_*.cpp
+          do
+            name=$(basename "$file" .cpp)
+            echo "Building and running $name..."
+            g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude "$file" src/*.cpp -o "build/$name"
+            "./build/$name"
+          done
