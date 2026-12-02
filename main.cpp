@@ -155,6 +155,16 @@ int main(int argc, char* argv[])
         // Separate local administrator setup operation
         if (argc == 2 && string(argv[1]) == "--create-admin")
         {
+            if (auth.hasAdmin())
+            {
+                cerr << "Error: An administrator account already exists.\n"
+                     << "Only one administrator account is allowed.\n"
+                     << "Please log in using your existing administrator credentials."
+                     << endl;
+
+                return 1;
+            }
+
             return registerAccount(auth, "ADMIN") ? 0 : 1;
         }
 
