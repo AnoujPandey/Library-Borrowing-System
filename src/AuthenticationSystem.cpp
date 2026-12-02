@@ -192,6 +192,22 @@ AuthenticationSystem::AuthenticationSystem(const string& fname)
         throw invalid_argument("Account filename cannot be empty.");
 }
 
+bool AuthenticationSystem::hasAdmin() const
+{
+    vector<Account> accounts;
+
+    if (!loadAccounts(filename, accounts, true))
+        throw runtime_error("Cannot read or validate the account file.");
+
+    for (const Account& account : accounts)
+    {
+        if (account.role == "ADMIN")
+            return true;
+    }
+
+    return false;
+}
+
 bool AuthenticationSystem::signup(
     int id, const string& name,
     const string& username,
@@ -212,7 +228,7 @@ bool AuthenticationSystem::signup(
     if (!loadAccounts(filename, accounts, true))
         return false;
 
-    // Only the first account may be an administrator.
+    // Only one administrator account may exist.
     // This check lives in the authentication layer so callers
     // cannot bypass it by calling signup("ADMIN") directly.
     if (role == "ADMIN")

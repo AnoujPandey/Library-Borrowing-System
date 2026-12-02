@@ -32,3 +32,27 @@ jobs:
             g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude "$file" src/*.cpp -o "build/$name"
             "./build/$name"
           done
+
+      - name: Verify administrator setup command
+        run: |
+          set -e
+          app="$PWD/build/library_system"
+          demo=$(mktemp -d)
+          trap 'rm -rf "$demo"' EXIT
+          cd "$demo"
+          printf '1\nTest Admin\nadmin\nadmin-pass\n' | "$app" --create-admin
+          cp data/users.txt original.txt
+          if "$app" --create-admin </dev/null > output.txt 2>&1; then
+            echo "Duplicate administrator setup unexpectedly succeeded"
+            exit 1
+          fi
+          grep -F "An administrator account already exists." output.txt
+          if grep -F "ADMIN Registration" output.txt; then exit 1; fi
+          cmp original.txt data/users.txt
+          printf '2\nadmin\nadmin-pass\n6\n3\n' | "$app" > login.txt
+          grep -F "Welcome, Test Admin!" login.txt
+          printf 'invalid account record\n' > data/users.txt
+          if "$app" --create-admin </dev/null > output.txt 2>&1; then exit 1; fi
+          grep -F "Cannot read or validate the account file." output.txt
+          if grep -F "ADMIN Registration" output.txt; then exit 1; fi
+          grep -Fx "invalid account record" data/users.txt

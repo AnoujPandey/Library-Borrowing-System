@@ -86,15 +86,22 @@ int main()
 
     // Test 1: Missing account file
     assert(auth.login("member", "pass") == nullptr);
+    assert(!auth.hasAdmin());
+
+    writeFile(path, "");
+    assert(!auth.hasAdmin());
 
     // Test 2: Member and Admin signup
     assert(auth.signup(
         1, "Member", "member", "pass", "MEMBER"
     ));
+    assert(!auth.hasAdmin());
 
     assert(auth.signup(
         2, "Admin", "admin", "pass", "ADMIN"
     ));
+    assert(auth.hasAdmin());
+    assert(!auth.signup(3, "Second Admin", "admin2", "pass", "ADMIN"));
 
     // Test 3: Duplicate ID prevention
     assert(!auth.signup(
@@ -210,6 +217,17 @@ int main()
         assert(!auth.updateMemberStats(1, 6, 0));
 
         assert(auth.login("member", "pass") == nullptr);
+
+        bool checkFailed = false;
+        try
+        {
+            auth.hasAdmin();
+        }
+        catch (const runtime_error&)
+        {
+            checkFailed = true;
+        }
+        assert(checkFailed);
 
         // Original data must remain unchanged
         assert(readFile(path) == good + bad);
