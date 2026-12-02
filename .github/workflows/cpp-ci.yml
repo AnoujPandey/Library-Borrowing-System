@@ -56,3 +56,87 @@ jobs:
           grep -F "Cannot read or validate the account file." output.txt
           if grep -F "ADMIN Registration" output.txt; then exit 1; fi
           grep -Fx "invalid account record" data/users.txt
+
+      - name: Verify bundled demo dataset
+        run: |
+          set -e
+          app="$PWD/build/library_system"
+          demo=$(mktemp -d)
+          trap 'rm -rf "$demo"' EXIT
+          cp -R data "$demo/data"
+          cd "$demo"
+          test "$(wc -l < data/users.txt)" -eq 5
+          for category in BOOK MAGAZINE EBOOK; do
+            test "$(grep -c "^$category|" data/items.txt)" -eq 6
+          done
+          test "$(awk -F'|' '$4==1 {n++} END {print n}' data/items.txt)" -eq 13
+          test "$(wc -l < data/inventory_dates.csv)" -eq 19
+          test "$(wc -l < data/loan_history.csv)" -eq 13
+          printf '2\nadmin\nadmin123\n5\n6\n3\n' | "$app" > admin.txt
+          grep -F 'Welcome, Library Admin!' admin.txt
+          test "$(grep -c 'Book ID:' admin.txt)" -eq 6
+          test "$(grep -c 'Magazine ID:' admin.txt)" -eq 6
+          test "$(grep -c 'Ebook ID:' admin.txt)" -eq 6
+          today=$(( $(date +%s) / 86400 ))
+          reader_due=$(awk -F'|' '$2==4 {print $6}' data/items.txt)
+          student_due=$(awk -F'|' '$2==7 {print $6}' data/items.txt)
+          if [ "$today" -le "$reader_due" ]; then
+            reader_status=Yes
+            reader_returns=5
+          else
+            reader_status=No
+            reader_returns=4
+          fi
+          printf '2\nreader\nreader123\n4\n3\n4\n4\n5\n3\n' | "$app" > reader.txt
+          grep -F 'Good Reader: No' reader.txt
+          grep -F 'Item returned successfully.' reader.txt
+          grep -F "Good Reader: $reader_status" reader.txt
+          grep -F "On-time returns: $reader_returns" reader.txt
+          printf '2\nstudent\nstudent123\n3\n7\n4\n5\n3\n' | "$app" > student.txt
+          if [ "$today" -gt "$student_due" ]; then
+            grep -F 'Overdue returns: 1' student.txt
+          else
+            grep -F 'On-time returns: 1' student.txt
+          fi
+          printf '2\nreader\nreader123\n4\n5\n3\n' | "$app" > reopened.txt
+          grep -F "Good Reader: $reader_status" reopened.txt
+          grep -F "On-time returns: $reader_returns" reopened.txt
+
+      - name: Verify member borrowing and return selection
+        run: |
+          set -e
+          app="$PWD/build/library_system"
+          demo=$(mktemp -d)
+          trap 'rm -rf "$demo"' EXIT
+          cp -R data "$demo/data"
+          cd "$demo"
+          # Borrow menu lists only available items; borrowing and returning work.
+          printf '2\nmember\nmember123\n2\n1\n5\n3\n' | "$app" > borrow.txt
+          grep -F '========== Available Items ==========' borrow.txt
+          grep -F 'Book ID: 1' borrow.txt
+          grep -F 'Item borrowed successfully.' borrow.txt
+          grep -F 'Enter item ID to borrow:' borrow.txt
+          test "$(grep -Ec '^(Book|Magazine|Ebook) ID:' borrow.txt)" -eq 13
+          if grep -F 'Available: No' borrow.txt; then exit 1; fi
+          # Three loans belong to member 101; other borrowers' loans are hidden.
+          printf '2\nmember\nmember123\n3\n4\n5\n3\n' | "$app" > returns.txt
+          grep -F '========== Your Borrowed Items ==========' returns.txt
+          grep -Fx 'Book ID: 1' returns.txt
+          grep -Fx 'Book ID: 21' returns.txt
+          grep -Fx 'Magazine ID: 24' returns.txt
+          test "$(grep -Ec '^(Book|Magazine|Ebook) ID:' returns.txt)" -eq 3
+          grep -F 'You have not borrowed this item.' returns.txt
+          grep -F 'Enter item ID to return:' returns.txt
+          printf '2\nmember\nmember123\n3\n1\n5\n3\n' | "$app" > returned.txt
+          grep -F 'Item returned successfully.' returned.txt
+          # A member with past returns but no active loans is not prompted for an ID.
+          printf '2\nexperienced\nexperienced123\n3\n5\n3\n' | "$app" > no-loans.txt
+          grep -F 'You have not borrowed any items yet.' no-loans.txt
+          if grep -F 'Enter item ID to return:' no-loans.txt; then exit 1; fi
+          grep -F 'Logged out successfully.' no-loans.txt
+          # Empty inventory is handled without asking for an item ID.
+          : > data/items.txt
+          printf '2\nmember\nmember123\n2\n5\n3\n' | "$app" > no-items.txt
+          grep -F 'No available items to borrow.' no-items.txt
+          if grep -F 'Enter item ID to borrow:' no-items.txt; then exit 1; fi
+          grep -F 'Logged out successfully.' no-items.txt

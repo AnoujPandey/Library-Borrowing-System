@@ -67,8 +67,13 @@ vcpkg_installed/
 Testing/
 .cache/
 
-# Local application data
-data/
+# Track only the four synthetic classroom sample files.
+# Tracked files remain tracked after application writes; never stage live data.
+/data/*
+!/data/users.txt
+!/data/items.txt
+!/data/inventory_dates.csv
+!/data/loan_history.csv
 
 # Local executables
 /first

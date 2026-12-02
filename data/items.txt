@@ -1,0 +1,18 @@
+BOOK|1|Clean Code|1|-1|-1|Robert C. Martin
+BOOK|2|The Alchemist|1|-1|-1|Paulo Coelho
+BOOK|3|Harry Potter|1|-1|-1|J.K. Rowling
+BOOK|4|Atomic Habits|0|102|20803|James Clear
+BOOK|21|The Pragmatic Programmer|0|101|20796|David Thomas and Andrew Hunt
+BOOK|22|The Hobbit|1|-1|-1|J.R.R. Tolkien
+MAGAZINE|5|National Geographic|1|-1|-1|12
+MAGAZINE|6|TIME|1|-1|-1|25
+MAGAZINE|7|Scientific American|0|103|20786|8
+MAGAZINE|23|Wired|1|-1|-1|14
+MAGAZINE|24|New Scientist|0|101|20799|18
+MAGAZINE|25|The Economist|1|-1|-1|22
+EBOOK|8|C++ Programming|1|-1|-1|Bjarne Stroustrup|PDF|12.5
+EBOOK|9|Object Oriented Programming|1|-1|-1|Demo Author|EPUB|8.4
+EBOOK|10|Data Structures and Algorithms|1|-1|-1|Demo Author|PDF|15.6
+EBOOK|26|Introduction to Algorithms|0|103|20784|Thomas H. Cormen et al.|PDF|24.8
+EBOOK|27|Design Patterns|1|-1|-1|Erich Gamma et al.|PDF|9.6
+EBOOK|28|Learning Python|1|-1|-1|Mark Lutz|EPUB|18.2

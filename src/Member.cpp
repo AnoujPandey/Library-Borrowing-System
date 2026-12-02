@@ -71,9 +71,32 @@ void Member::viewAvailableItems(Library& lib) const
 // Borrows a library item
 void Member::borrowItem(Library& lib)
 {
+    // Check whether there is anything available to borrow
+    bool found = false;
+
+    for (int i = 0; i < lib.getItemXCount(); i++)
+    {
+        const LibraryItem* item = lib.getItem(i);
+
+        if (item && item->isAvailable())
+        {
+            found = true;
+            break;
+        }
+    }
+
+    if (!found)
+    {
+        cout << "No available items to borrow." << endl;
+        return;
+    }
+
+    // Show the available inventory before asking for an item ID
+    viewAvailableItems(lib);
+
     int id;
 
-    if (!MenuInput::number("Item ID: ", id))
+    if (!MenuInput::number("Enter item ID to borrow: ", id))
         return;
 
     if (id <= 0)
@@ -91,9 +114,36 @@ void Member::borrowItem(Library& lib)
 // Returns a library item
 void Member::returnItem(Library& lib)
 {
+    // Display only items currently borrowed by this member
+    bool found = false;
+
+    for (int i = 0; i < lib.getItemXCount(); i++)
+    {
+        const LibraryItem* item = lib.getItem(i);
+
+        if (!item || item->isAvailable() ||
+            item->getBorrowedBy() != getUserId())
+            continue;
+
+        if (!found)
+        {
+            cout << "\n========== Your Borrowed Items ==========" << endl;
+            found = true;
+        }
+
+        item->displayInfo();
+        cout << "------------------------------" << endl;
+    }
+
+    if (!found)
+    {
+        cout << "You have not borrowed any items yet." << endl;
+        return;
+    }
+
     int id;
 
-    if (!MenuInput::number("Item ID: ", id))
+    if (!MenuInput::number("Enter item ID to return: ", id))
         return;
 
     if (id <= 0)
