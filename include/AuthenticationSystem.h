@@ -13,7 +13,10 @@ private:
 public:
     explicit AuthenticationSystem(const std::string& fname);
 
-    // Admin registration must be restricted by the caller
+    // Checks for an existing administrator; throws if account data is invalid
+    bool hasAdmin() const;
+
+    // Allows at most one administrator account
     bool signup(int id, const std::string& name,
                 const std::string& username,
                 const std::string& password,
