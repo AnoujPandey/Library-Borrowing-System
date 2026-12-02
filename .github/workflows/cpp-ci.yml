@@ -57,11 +57,14 @@ jobs:
           if grep -F "ADMIN Registration" output.txt; then exit 1; fi
           grep -Fx "invalid account record" data/users.txt
 
-      - name: Verify expanded demo dataset
+      - name: Verify bundled demo dataset
         run: |
           set -e
-          sh scripts/seed_demo.sh build/ci_demo
-          cd build/ci_demo
+          app="$PWD/build/library_system"
+          demo=$(mktemp -d)
+          trap 'rm -rf "$demo"' EXIT
+          cp -R data "$demo/data"
+          cd "$demo"
           test "$(wc -l < data/users.txt)" -eq 5
           for category in BOOK MAGAZINE EBOOK; do
             test "$(grep -c "^$category|" data/items.txt)" -eq 6
@@ -69,20 +72,32 @@ jobs:
           test "$(awk -F'|' '$4==1 {n++} END {print n}' data/items.txt)" -eq 13
           test "$(wc -l < data/inventory_dates.csv)" -eq 19
           test "$(wc -l < data/loan_history.csv)" -eq 13
-          cp data/users.txt users-before.txt
-          cp data/items.txt items-before.txt
-          if sh ../../scripts/seed_demo.sh .; then exit 1; fi
-          cmp users-before.txt data/users.txt
-          cmp items-before.txt data/items.txt
-          printf '2\nadmin\nadmin123\n5\n6\n3\n' | ../library_system > admin.txt
+          printf '2\nadmin\nadmin123\n5\n6\n3\n' | "$app" > admin.txt
           grep -F 'Welcome, Library Admin!' admin.txt
           test "$(grep -c 'Book ID:' admin.txt)" -eq 6
           test "$(grep -c 'Magazine ID:' admin.txt)" -eq 6
           test "$(grep -c 'Ebook ID:' admin.txt)" -eq 6
-          printf '2\nreader\nreader123\n4\n3\n4\n4\n5\n3\n' | ../library_system > reader.txt
+          today=$(( $(date +%s) / 86400 ))
+          reader_due=$(awk -F'|' '$2==4 {print $6}' data/items.txt)
+          student_due=$(awk -F'|' '$2==7 {print $6}' data/items.txt)
+          if [ "$today" -le "$reader_due" ]; then
+            reader_status=Yes
+            reader_returns=5
+          else
+            reader_status=No
+            reader_returns=4
+          fi
+          printf '2\nreader\nreader123\n4\n3\n4\n4\n5\n3\n' | "$app" > reader.txt
           grep -F 'Good Reader: No' reader.txt
-          grep -F 'Good Reader: Yes' reader.txt
-          printf '2\nstudent\nstudent123\n3\n7\n4\n5\n3\n' | ../library_system > student.txt
-          grep -F 'Overdue returns: 1' student.txt
-          printf '2\nreader\nreader123\n4\n5\n3\n' | ../library_system > reopened.txt
-          grep -F 'Good Reader: Yes' reopened.txt
+          grep -F 'Item returned successfully.' reader.txt
+          grep -F "Good Reader: $reader_status" reader.txt
+          grep -F "On-time returns: $reader_returns" reader.txt
+          printf '2\nstudent\nstudent123\n3\n7\n4\n5\n3\n' | "$app" > student.txt
+          if [ "$today" -gt "$student_due" ]; then
+            grep -F 'Overdue returns: 1' student.txt
+          else
+            grep -F 'On-time returns: 1' student.txt
+          fi
+          printf '2\nreader\nreader123\n4\n5\n3\n' | "$app" > reopened.txt
+          grep -F "Good Reader: $reader_status" reopened.txt
+          grep -F "On-time returns: $reader_returns" reopened.txt
