@@ -1,0 +1,5 @@
+ADMIN|1|Library Admin|admin|admin123|0|0
+MEMBER|101|Test Member|member|member123|0|0
+MEMBER|102|Regular Reader|reader|reader123|4|0
+MEMBER|103|Test Student|student|student123|0|0
+MEMBER|105|Experienced Reader|experienced|experienced123|2|1
