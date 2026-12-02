@@ -129,7 +129,7 @@ On Windows (Git Bash):
 | Member | 101 | member | member123 |
 | Regular reader | 102 | reader | reader123 |
 | Test student | 103 | student | student123 |
-| Experienced reader | 104 | experienced | experienced123 |
+| Experienced reader | 105 | experienced | experienced123 |
 
 These credentials are for local demonstration only. IDs 11–20 are reserved for live additions.
 
