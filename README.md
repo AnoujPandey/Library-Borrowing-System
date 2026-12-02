@@ -99,7 +99,7 @@ Administrator registration is a separate local setup operation. From the project
 
 On Windows, use `./build/library_system.exe --create-admin`.
 
-Enter a unique positive ID, full name, username and password. Members register through the main menu. Run the application from the same working directory used to create the administrator.
+Enter a unique positive ID, full name, username and password. Members register through the main menu. A second administrator setup is rejected before prompting. Run the application from the same working directory used to create the administrator.
 
 ## Demonstration Data
 
@@ -109,7 +109,7 @@ After building, generate an isolated demonstration dataset from the project root
 sh scripts/seed_demo.sh
 ```
 
-The script creates four demo accounts and ten items in `build/demo/data/`. It requires a new demonstration directory and does not overwrite existing demo data. To create another dataset, use `sh scripts/seed_demo.sh build/demo2`.
+The script creates five demo accounts and 18 items (six books, six magazines and six ebooks) in `build/demo/data/`. Thirteen items are available and five are borrowed, including two overdue loans. It requires a new demonstration directory and does not overwrite existing demo data or the normal application's `data/`. To create another dataset, use `sh scripts/seed_demo.sh build/demo2`.
 
 Run the demo from its own working directory:
 
@@ -129,8 +129,19 @@ On Windows (Git Bash):
 | Member | 101 | member | member123 |
 | Regular reader | 102 | reader | reader123 |
 | Test student | 103 | student | student123 |
+| Experienced reader | 104 | experienced | experienced123 |
 
-These credentials are for local demonstration only.
+These credentials are for local demonstration only. IDs 11–20 are reserved for live additions.
+
+| Item ID | Borrower | Initial state |
+| ---: | --- | --- |
+| 4 | reader | Due in 14 days; return to reach Good Reader status |
+| 21 | member | Due in 7 days |
+| 24 | member | Due in 10 days |
+| 7 | student | Overdue by 3 days |
+| 26 | student | Overdue by 5 days |
+
+The `experienced` account starts with two on-time returns and one overdue return. The script also generates `data/inventory_dates.csv` (sample acquisition dates) and `data/loan_history.csv` (seven historical returns and five active loans, with UTC calendar dates). These CSV files are **reference-only snapshots** of the generated sample data. The application does not read or update them; live borrowing and returning use `items.txt` and the counters in `users.txt`. Due days in the application's records are UTC days since the Unix epoch.
 
 ### Suggested Demonstration
 
