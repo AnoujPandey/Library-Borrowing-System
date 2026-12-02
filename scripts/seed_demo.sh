@@ -31,7 +31,7 @@ ADMIN|1|Library Admin|admin|admin123|0|0
 MEMBER|101|Test Member|member|member123|0|0
 MEMBER|102|Regular Reader|reader|reader123|4|0
 MEMBER|103|Test Student|student|student123|0|0
-MEMBER|104|Experienced Reader|experienced|experienced123|2|1
+MEMBER|105|Experienced Reader|experienced|experienced123|2|1
 EOF
 
 # Preserve existing demo IDs 1-10; reserve 11-20 for live additions.
@@ -93,9 +93,9 @@ loan() {
     loan 3 102 -31 -21 RETURNED_ON_TIME
     loan 8 102 -19 -9 RETURNED_ON_TIME
     # Experienced reader has two on-time returns and one late return.
-    loan 5 104 -48 -39 RETURNED_ON_TIME
-    loan 6 104 -36 -25 RETURNED_ON_TIME
-    loan 9 104 -30 -13 RETURNED_LATE
+    loan 5 105 -48 -39 RETURNED_ON_TIME
+    loan 6 105 -36 -25 RETURNED_ON_TIME
+    loan 9 105 -30 -13 RETURNED_LATE
     # Current loans: three on time and two already overdue.
     loan 4 102 0 - BORROWED
     loan 21 101 -7 - BORROWED
