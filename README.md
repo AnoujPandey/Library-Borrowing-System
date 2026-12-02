@@ -37,7 +37,7 @@ Selecting **Borrow an Item** displays only available inventory before asking for
 
 ## UML Class Diagram
 
-The final color-coded UML diagram documents class attributes, methods, inheritance, composition and dependencies. It is prepared separately for the final presentation.
+The final color-coded UML diagram documents class attributes, methods, inheritance, composition and dependencies. It is prepared separately for the final presentation. The latest authentication improvement adds `hasAdmin() const` to `AuthenticationSystem`; the member menu improvements do not change class declarations or relationships.
 
 ## Project Structure
 
@@ -53,6 +53,7 @@ Library-Borrowing-System/
 │   └── loan_history.csv   # Loan-history reference snapshot
 ├── build/                # Generated locally; not tracked
 ├── main.cpp              # Program entry point and session integration
+├── .github/workflows/    # Automated C++ build and regression checks
 ├── .gitignore
 └── README.md
 ```
@@ -105,7 +106,15 @@ The bundled data already includes an administrator. For an empty account store o
 
 On Windows, use `./build/library_system.exe --create-admin`.
 
-Enter a unique positive ID, full name, username and password. Members register through the main menu. A second administrator setup is rejected before prompting. Run the application from the same working directory used to create the administrator.
+Enter a unique positive ID, full name, username and password. Members register through the main menu. A second administrator setup is rejected before prompting:
+
+```text
+Error: An administrator account already exists.
+Only one administrator account is allowed.
+Please log in using your existing administrator credentials.
+```
+
+With the bundled sample data, simply log in with the existing demo administrator. No separate seed command is needed.
 
 ## Demonstration Data
 
@@ -131,14 +140,63 @@ These credentials are public, synthetic classroom examples only. IDs 11–20 and
 
 The `experienced` account starts with two on-time returns and one overdue return. The bundled data also includes `data/inventory_dates.csv` (sample acquisition dates) and `data/loan_history.csv` (seven historical returns and five active loans, with UTC calendar dates). These CSV files are **reference-only snapshots** of the initial sample data. The application does not read or update them; live borrowing and returning use `items.txt` and the counters in `users.txt`. Due days in the application's records are UTC days since the Unix epoch.
 
-### Suggested Demonstration
+## Final Presentation and Live Demonstration
 
-1. Log in as the administrator, view grouped inventory, add an item with a new ID and log out.
-2. Log in as `member`, borrow an available item, log out and log in again to verify persistence. Return the item.
-3. Log in as `reader` and return item 4 before its deadline to demonstrate Good Reader status.
-4. Log in as `student` and return overdue item 7 to demonstrate overdue statistics.
+The 15-minute presentation uses the color-coded UML diagram alongside the running terminal application. Each member explains their own implementation and demonstrates the corresponding functionality. Source code is available for questions.
 
-The bundled dates are fixed at a December 2, 2026 baseline and become older over time. The reader scenario qualifies as Good Reader only if item 4 is returned by its due date. The application never resets saved data on startup.
+| Time | Presenter | Focus |
+| --- | --- | --- |
+| 00:00–03:30 | Anouj | Introduction, authentication, user hierarchy and member menu |
+| 03:30–06:30 | Anish | Library item hierarchy, inheritance and item display |
+| 06:30–10:00 | Topendra | Library operations, borrowing, exceptions and return statistics |
+| 10:00–13:30 | Kabiraj | Magazine class, file handling and persistence |
+| 13:30–15:00 | All members | Buffer and questions |
+
+### Before the Presentation
+
+- Use a fresh checkout of the bundled sample data or verify that rehearsal has not changed the demonstration records.
+- Compile once using the Build and Run instructions and open the UML diagram beside the terminal.
+- Start from the project root with `./build/library_system` (or `./build/library_system.exe` on Windows). No seed script or administrator setup is required.
+- The following sequence assumes member ID 104 and item IDs 11, 12 and 13 are unused, and that the reader still has four on-time returns, zero late returns and an active loan for item 4.
+
+### 1. Anouj — User Management and Authentication
+
+1. Introduce the project and explain `User`, `Member`, `Admin`, `AuthenticationSystem`, `MenuInput` and `ItemNotFoundException` using the UML.
+2. Enter `abc` at the main menu to demonstrate numeric input validation.
+3. Select main menu option 1 and register member ID **104**, full name **Demo Member**, username **demo**, password **demo123**.
+4. Select option 2 and log in as the new member. Choose member option 3 (Return an Item). The message `You have not borrowed any items yet.` appears without an item-ID prompt.
+5. Choose member option 5 to log out, then log in as `admin` / `admin123`. Explain how the same virtual `showMenu()` call selects the correct role-specific menu at runtime.
+6. Leave the Admin menu open for Anish. Explain that the existing administrator is protected by `hasAdmin()` and the signup restriction.
+
+### 2. Anish — Library Item Hierarchy
+
+1. Explain `LibraryItem`, `Book`, `Ebook` and `ItemUnavailableException`.
+2. Select Admin option 5 to show the six books, six magazines and six ebooks grouped by category. Explain virtual `displayInfo()` and type-specific attributes.
+3. Select Admin option 1 to add Book ID **11**, title **C++ Fundamentals**, author **Demo Author**.
+4. Select Admin option 3 to add Ebook ID **12**, title **OOP Guide**, author **Demo Author**, format **PDF**, size **8.5 MB**.
+5. Select Admin option 6 to save and log out.
+
+### 3. Topendra — Borrowing, Returning and Good Reader Status
+
+1. Explain `Library`, composition, ownership, loan rules and custom exceptions.
+2. Log in as `reader` / `reader123` and select member option 4. The fresh sample account has four on-time returns, zero overdue returns and Good Reader status No.
+3. Select member option 2. The available inventory is displayed before the ID prompt. Borrow item **11**.
+4. Select option 2 again and deliberately enter item ID 11. The item is absent from the available list, and the attempted repeat borrow is rejected.
+5. Select option 3. Only the reader's active loans are displayed. Return item **4** by its due date.
+6. Select option 4 again to show five on-time returns, zero overdue returns and Good Reader status Yes; then select option 5 to save and log out.
+7. If time permits, log in as `student` / `student123`, choose option 3, return overdue item **7**, inspect option 4 and log out.
+
+The fixed sample dates use December 2, 2026 as the baseline. After December 16, 2026, return the newly borrowed item 11 instead of item 4 to demonstrate an on-time return without recording a late return. The application does not reset saved data on startup.
+
+### 4. Kabiraj — File Handling and Persistence
+
+1. Explain `Magazine`, `FileManager`, `FileIOException` and item serialization.
+2. Log in as `admin` / `admin123`; choose Admin option 2 and add Magazine ID **13**, title **Science Today**, issue number **30**.
+3. Choose Admin option 6, then main menu option 3 to exit after saving.
+4. Restart the application from the project root and log in as admin. Select option 5 to verify that items 11, 12 and 13 remain in the inventory.
+5. Explain the two application storage files and the two reference-only CSV snapshots in `data/`. Conclude with the automated testing results and invite questions.
+
+The same sample data supports independent demonstrations: `experienced` has previous return statistics but no active loans, while `member` has active loans for items 21 and 24. These accounts can be used as backup examples.
 
 ### Existing local checkout and data protection
 
@@ -188,7 +246,7 @@ Compile and run the tests individually from the project root using Terminal or G
 
 On Windows, append `.exe` to both output paths in the loop. Each test has its own entry point, so do not compile `main.cpp` with the tests.
 
-The tests cover user classes, authentication, library operations, item classes, file persistence, input validation and exceptions.
+The 13 unit test programs cover user classes, authentication, library operations, item classes, file persistence, input validation and exceptions. GitHub Actions additionally checks duplicate administrator setup, the bundled dataset, successful borrowing and returning, member-specific loan selection, rejection of another member's return and the no-eligible-items cases. The latest application revision passed these checks: [GitHub Actions run 46798245220](https://github.com/AnoujPandey/Library-Borrowing-System/actions/runs/46798245220). CI operates on temporary copies of the sample data for command-line scenarios.
 
 ## Team Members and Responsibilities
 
