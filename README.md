@@ -44,14 +44,18 @@ Library-Borrowing-System/
 ├── include/              # Class declarations and MenuInput
 ├── src/                  # Class implementations
 ├── tests/                # Individual class and regression tests
-├── scripts/
-│   └── seed_demo.sh       # Demonstration data generator
+├── data/
+│   ├── users.txt         # Synthetic accounts and return counters
+│   ├── items.txt         # Sample inventory and active loans
+│   ├── inventory_dates.csv # Acquisition-date reference snapshot
+│   └── loan_history.csv   # Loan-history reference snapshot
+├── build/                # Generated locally; not tracked
 ├── main.cpp              # Program entry point and session integration
 ├── .gitignore
 └── README.md
 ```
 
-The build commands create `build/`. The application creates `data/` in its current working directory when needed.
+The build commands create `build/`. The repository includes ready-to-use synthetic sample data in `data/`. Run from the project root; no seed script or separate working directory is required.
 
 ## Requirements
 
@@ -91,7 +95,7 @@ Use a recent compiler; older versions such as GCC 6.3 do not provide the require
 
 ### Create an Administrator
 
-Administrator registration is a separate local setup operation. From the project root, run:
+The bundled data already includes an administrator. For an empty account store only, administrator registration is a separate local setup operation. From the project root, run:
 
 ```bash
 ./build/library_system --create-admin
@@ -103,25 +107,7 @@ Enter a unique positive ID, full name, username and password. Members register t
 
 ## Demonstration Data
 
-After building, generate an isolated demonstration dataset from the project root:
-
-```bash
-sh scripts/seed_demo.sh
-```
-
-The script creates five demo accounts and 18 items (six books, six magazines and six ebooks) in `build/demo/data/`. Thirteen items are available and five are borrowed, including two overdue loans. It requires a new demonstration directory and does not overwrite existing demo data or the normal application's `data/`. To create another dataset, use `sh scripts/seed_demo.sh build/demo2`.
-
-Run the demo from its own working directory:
-
-```bash
-(cd build/demo && ../library_system)
-```
-
-On Windows (Git Bash):
-
-```bash
-(cd build/demo && ../library_system.exe)
-```
+A fresh clone contains five synthetic demo accounts and 18 items (six books, six magazines and six ebooks). Initially 13 items are available and five are borrowed, including two overdue loans as of December 2, 2026. Compile and run normally from the project root.
 
 | Role | User ID | Username | Password |
 | --- | ---: | --- | --- |
@@ -131,17 +117,17 @@ On Windows (Git Bash):
 | Test student | 103 | student | student123 |
 | Experienced reader | 105 | experienced | experienced123 |
 
-These credentials are for local demonstration only. IDs 11–20 are reserved for live additions.
+These credentials are public, synthetic classroom examples only. IDs 11–20 and member ID 104 are reserved for live additions. Never put real credentials or personal records in these files or commit changes to live application data.
 
 | Item ID | Borrower | Initial state |
 | ---: | --- | --- |
-| 4 | reader | Due in 14 days; return to reach Good Reader status |
-| 21 | member | Due in 7 days |
-| 24 | member | Due in 10 days |
-| 7 | student | Overdue by 3 days |
-| 26 | student | Overdue by 5 days |
+| 4 | reader | Due 2026-12-16; return by this date to reach Good Reader status |
+| 21 | member | Due 2026-12-09 |
+| 24 | member | Due 2026-12-12 |
+| 7 | student | Due 2026-11-29 |
+| 26 | student | Due 2026-11-27 |
 
-The `experienced` account starts with two on-time returns and one overdue return. The script also generates `data/inventory_dates.csv` (sample acquisition dates) and `data/loan_history.csv` (seven historical returns and five active loans, with UTC calendar dates). These CSV files are **reference-only snapshots** of the generated sample data. The application does not read or update them; live borrowing and returning use `items.txt` and the counters in `users.txt`. Due days in the application's records are UTC days since the Unix epoch.
+The `experienced` account starts with two on-time returns and one overdue return. The bundled data also includes `data/inventory_dates.csv` (sample acquisition dates) and `data/loan_history.csv` (seven historical returns and five active loans, with UTC calendar dates). These CSV files are **reference-only snapshots** of the initial sample data. The application does not read or update them; live borrowing and returning use `items.txt` and the counters in `users.txt`. Due days in the application's records are UTC days since the Unix epoch.
 
 ### Suggested Demonstration
 
@@ -150,7 +136,13 @@ The `experienced` account starts with two on-time returns and one overdue return
 3. Log in as `reader` and return item 4 before its deadline to demonstrate Good Reader status.
 4. Log in as `student` and return overdue item 7 to demonstrate overdue statistics.
 
-Use fresh demo data for a repeatable demonstration.
+The bundled dates are fixed at a December 2, 2026 baseline and become older over time. The reader scenario qualifies as Good Reader only if item 4 is returned by its due date. The application never resets saved data on startup.
+
+### Existing local checkout and data protection
+
+Before pulling this update into a checkout with an existing untracked `data/` directory, exit the application and move that directory to a unique backup outside the repository (or inside ignored `build/`). A fresh clone has the bundled sample data immediately; an existing checkout needs this backup step to avoid overwriting local records. Your prior accounts remain in the backup. Do not blindly overwrite or merge account files because user IDs and usernames must remain unique.
+
+The four bundled sample files are tracked by Git. `.gitignore` does not protect tracked files from being committed after they are modified. Use `git status`, stage source files explicitly, and never stage changed `data/` files or use `git add .` after running with personal data. To repeat the original demonstration safely, use a fresh clone or an isolated copy of the original sample files.
 
 ## Good Reader System
 
@@ -211,7 +203,8 @@ The tests cover user classes, authentication, library operations, item classes, 
 ## Project Limitations
 
 - The library inventory has a capacity of 100 items.
-- Data is stored locally in text files, and passwords are stored in plain text for this classroom implementation. Do not use real passwords or commit local account data.
+- Data is stored locally in text files, and passwords are stored in plain text for this classroom implementation. The tracked sample files contain only public synthetic credentials. Never commit live account data or real passwords.
+- The acquisition and loan-history CSV files are reference-only snapshots, not live audit logs.
 - Item data and member statistics are saved separately, not as one atomic transaction.
 - The application is intended for a single local process, not concurrent or production use.
 
