@@ -56,3 +56,33 @@ jobs:
           grep -F "Cannot read or validate the account file." output.txt
           if grep -F "ADMIN Registration" output.txt; then exit 1; fi
           grep -Fx "invalid account record" data/users.txt
+
+      - name: Verify expanded demo dataset
+        run: |
+          set -e
+          sh scripts/seed_demo.sh build/ci_demo
+          cd build/ci_demo
+          test "$(wc -l < data/users.txt)" -eq 5
+          for category in BOOK MAGAZINE EBOOK; do
+            test "$(grep -c "^$category|" data/items.txt)" -eq 6
+          done
+          test "$(awk -F'|' '$4==1 {n++} END {print n}' data/items.txt)" -eq 13
+          test "$(wc -l < data/inventory_dates.csv)" -eq 19
+          test "$(wc -l < data/loan_history.csv)" -eq 13
+          cp data/users.txt users-before.txt
+          cp data/items.txt items-before.txt
+          if sh ../../scripts/seed_demo.sh .; then exit 1; fi
+          cmp users-before.txt data/users.txt
+          cmp items-before.txt data/items.txt
+          printf '2\nadmin\nadmin123\n5\n6\n3\n' | ../library_system > admin.txt
+          grep -F 'Welcome, Library Admin!' admin.txt
+          test "$(grep -c 'Book ID:' admin.txt)" -eq 6
+          test "$(grep -c 'Magazine ID:' admin.txt)" -eq 6
+          test "$(grep -c 'Ebook ID:' admin.txt)" -eq 6
+          printf '2\nreader\nreader123\n4\n3\n4\n4\n5\n3\n' | ../library_system > reader.txt
+          grep -F 'Good Reader: No' reader.txt
+          grep -F 'Good Reader: Yes' reader.txt
+          printf '2\nstudent\nstudent123\n3\n7\n4\n5\n3\n' | ../library_system > student.txt
+          grep -F 'Overdue returns: 1' student.txt
+          printf '2\nreader\nreader123\n4\n5\n3\n' | ../library_system > reopened.txt
+          grep -F 'Good Reader: Yes' reopened.txt
