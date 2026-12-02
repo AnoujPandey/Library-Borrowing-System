@@ -18,6 +18,8 @@ The Library Borrowing System is a console-based C++ application developed using 
 
 The system also provides role-based menus, duplicate ID and username checks, a 14-day borrowing period, input validation, custom exceptions and file persistence.
 
+Selecting **Borrow an Item** displays only available inventory before asking for an item ID. Selecting **Return an Item** displays only the logged-in member's active loans, including overdue items. If no eligible items exist, the application displays a message and returns to the member menu without requesting an ID.
+
 ## OOP Concepts
 
 | Concept | Implementation |
